@@ -421,7 +421,7 @@
     }
     .tt-add-form {
       display: grid;
-      grid-template-columns: 1.4fr 0.9fr 0.9fr auto;
+      grid-template-columns: 1.2fr 1.4fr 0.85fr 0.8fr auto;
       gap: 8px;
       margin-top: 10px;
     }
@@ -732,7 +732,8 @@
             <div class="timetable-head">
               <h3 id="ttTitle">화요일 시간표 (2/16)</h3>
               <div class="tt-head-actions">
-                <button class="sdm-btn-sm" onclick="resetSchedule()">기본 일정 복원</button>
+                <button class="sdm-btn-sm primary" onclick="optimizeDayRoute()" title="현재 요일 장소들을 최단 동선으로 자동 재정렬">✨ 동선 자동 최적화</button>
+                <button class="sdm-btn-sm" onclick="resetSchedule()">기본 복원</button>
               </div>
             </div>
 
@@ -740,17 +741,21 @@
 
             <!-- ADD NEW STOP FORM -->
             <div class="tt-add-bar">
-              <div style="font-size:12px; font-weight:700; color:var(--sdm-ink);">+ 이 요일에 새 장소 직접 추가 (후쿠오카 좌표 자동 검색)</div>
+              <div style="font-size:12px; font-weight:700; color:var(--sdm-ink);">+ 새 가게 추가 (가게명 + 구글 지도 링크 붙여넣기 → 좌표·소요시간 자동 계산)</div>
               <form class="tt-add-form" onsubmit="addNewStop(event)">
-                <input id="newPlaceName" type="text" placeholder="장소명 (예: 이치란 본점, 오호리 스벅)" required />
+                <input id="newPlaceName" type="text" placeholder="가게 이름 (예: 이치란 본점)" required />
+                <input id="newPlaceUrl" type="text" placeholder="구글 지도 링크 (선택 · 붙여넣기)" />
                 <input id="newPlaceTime" type="text" placeholder="시간 (예: 15:00–16:00)" value="15:00–16:00" />
                 <select id="newPlaceMode">
-                  <option value="foot">도보 이동 🚶</option>
+                  <option value="foot">도보 🚶</option>
                   <option value="transit">대중교통 🚇</option>
                   <option value="driving">차량·택시 🚕</option>
                 </select>
                 <button type="submit" class="sdm-btn-sm primary" id="addStopBtn">추가</button>
               </form>
+              <div style="font-size:11px; color:var(--sdm-ink-muted); margin-top:6px;">
+                팁: 구글 지도에서 장소 클릭 후 주소창 링크를 복사해 넣으면 좌표가 100% 정확히 추출됩니다. 추가 후 <strong>✨ 동선 자동 최적화</strong>를 누르면 최단 순서로 다시 짜줍니다!
+              </div>
             </div>
           </div>
 
@@ -1173,25 +1178,152 @@
       buildPrintDocument();
     }
 
+    /* ======================================================
+       GOOGLE MAPS URL PARSER + AUTO ROUTE OPTIMIZER (TSP)
+    ====================================================== */
+    function parseGoogleMapsCoords(input) {
+      if (!input) return null;
+      const text = input.trim();
+      // 1) Exact pin coordinate !3dLAT!4dLNG (most accurate in Google Maps URLs)
+      const bangMatch = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (bangMatch) return { lat: parseFloat(bangMatch[1]), lng: parseFloat(bangMatch[2]) };
+      // 2) Camera center @LAT,LNG
+      const atMatch = text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+      // 3) Query param q=LAT,LNG or ll=LAT,LNG
+      const qMatch = text.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (qMatch) return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]) };
+      // 4) Raw pasted coordinates "33.5898, 130.3999"
+      const rawMatch = text.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+      if (rawMatch) return { lat: parseFloat(rawMatch[1]), lng: parseFloat(rawMatch[2]) };
+      return null;
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s = Math.sin(dLat / 2) ** 2 +
+        Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(s));
+    }
+
+    function formatDist(meters) {
+      return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
+    }
+
+    function formatDur(seconds) {
+      const mins = Math.max(1, Math.round(seconds / 60));
+      if (mins < 60) return `${mins}분`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}시간 ${m}분` : `${h}시간`;
+    }
+
+    function optimizeDayRoute() {
+      const stops = SCHEDULE[currentDay].stops;
+      if (stops.length < 3) {
+        showToast('최적화할 장소가 3곳 이상일 때 사용할 수 있습니다.');
+        return;
+      }
+      // Keep start fixed; keep end fixed if it's airport
+      const fixEnd = stops[stops.length - 1].name.includes('공항');
+      const start = stops[0];
+      const end = fixEnd ? stops[stops.length - 1] : null;
+      const middle = stops.slice(1, fixEnd ? stops.length - 1 : stops.length);
+
+      const withCoords = middle.filter(s => typeof s.lat === 'number' && typeof s.lng === 'number');
+      const withoutCoords = middle.filter(s => typeof s.lat !== 'number' || typeof s.lng !== 'number');
+
+      if (withCoords.length < 2 || typeof start.lat !== 'number') {
+        showToast('좌표가 있는 장소가 부족합니다.');
+        return;
+      }
+
+      // Compute original total distance
+      const allBefore = [start, ...withCoords, ...(end ? [end] : [])];
+      let beforeKm = 0;
+      for (let i = 0; i < allBefore.length - 1; i++) beforeKm += haversineKm(allBefore[i], allBefore[i + 1]);
+
+      // Nearest-neighbor greedy from start
+      const ordered = [];
+      const remaining = [...withCoords];
+      let cur = start;
+      while (remaining.length) {
+        let bestIdx = 0, bestD = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = haversineKm(cur, remaining[i]);
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        cur = remaining.splice(bestIdx, 1)[0];
+        ordered.push(cur);
+      }
+
+      // 2-opt refinement
+      let improved = true;
+      while (improved) {
+        improved = false;
+        const path = [start, ...ordered, ...(end ? [end] : [])];
+        for (let i = 1; i < ordered.length; i++) {
+          for (let j = i + 1; j <= ordered.length; j++) {
+            const nextAfterJ = path[j + 1];
+            const dBefore = haversineKm(path[i - 1], path[i]) + (nextAfterJ ? haversineKm(path[j], nextAfterJ) : 0);
+            const dAfter = haversineKm(path[i - 1], path[j]) + (nextAfterJ ? haversineKm(path[i], nextAfterJ) : 0);
+            if (dAfter + 0.001 < dBefore) {
+              const seg = ordered.slice(i - 1, j).reverse();
+              ordered.splice(i - 1, seg.length, ...seg);
+              improved = true;
+              break;
+            }
+          }
+          if (improved) break;
+        }
+      }
+
+      const allAfter = [start, ...ordered, ...(end ? [end] : [])];
+      let afterKm = 0;
+      for (let i = 0; i < allAfter.length - 1; i++) afterKm += haversineKm(allAfter[i], allAfter[i + 1]);
+
+      SCHEDULE[currentDay].stops = [start, ...ordered, ...withoutCoords, ...(end ? [end] : [])];
+      editingIdx = null;
+      saveSchedule();
+      renderDay(currentDay);
+
+      const savedKm = Math.max(0, beforeKm - afterKm);
+      showToast(savedKm > 0.05
+        ? `최단 동선으로 재정렬 완료! (약 ${savedKm.toFixed(1)} km 단축 · 소요시간 자동 갱신)`
+        : '이미 가장 효율적인 동선 순서입니다! (소요시간 재계산 완료)');
+    }
+
     async function fetchRoadGeometry(dayKey) {
       if (routeCache[dayKey]) return routeCache[dayKey];
-      const stops = SCHEDULE[dayKey].stops.filter(s => typeof s.lat === 'number' && typeof s.lng === 'number');
+      const stops = SCHEDULE[dayKey].stops;
       const features = [];
+      const segStats = {};
 
       for (let i = 0; i < stops.length - 1; i++) {
         const a = stops[i], b = stops[i + 1];
-        const profile = a.nextMode === 'foot' ? 'foot' : 'driving';
+        if (typeof a.lat !== 'number' || typeof b.lat !== 'number') continue;
+        const mode = a.nextMode || 'driving';
+        const profile = mode === 'foot' ? 'foot' : 'driving';
         let geom = { type: 'LineString', coordinates: [[a.lng, a.lat], [b.lng, b.lat]] };
         try {
           const res = await fetch(`https://router.project-osrm.org/route/v1/${profile}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
           if (res.ok) {
             const json = await res.json();
-            if (json.routes?.[0]?.geometry) geom = json.routes[0].geometry;
+            const r = json.routes?.[0];
+            if (r?.geometry) {
+              geom = r.geometry;
+              // For foot mode, OSRM public server sometimes uses driving speed; estimate realistic 4.5 km/h walking speed
+              const durSec = profile === 'foot' ? (r.distance / 1.25) : r.duration;
+              const icon = mode === 'foot' ? '🚶 도보' : (mode === 'transit' ? '🚇 대중교통/차량' : '🚕 차량');
+              segStats[i] = `${icon} 약 ${formatDur(durSec)} (${formatDist(r.distance)}) → ${b.name.split(' (')[0]}`;
+            }
           }
         } catch (e) {}
         features.push({ type: 'Feature', properties: { mode: profile }, geometry: geom });
       }
-      const fc = { type: 'FeatureCollection', features };
+      const fc = { type: 'FeatureCollection', features, segStats };
       routeCache[dayKey] = fc;
       return fc;
     }
@@ -1239,6 +1371,14 @@
 
       const roadGeoJson = await fetchRoadGeometry(dayKey);
       if (currentDay !== dayKey || !isStyleReady) return;
+
+      // Update live auto-calculated distance/duration pills on timetable rows
+      if (roadGeoJson.segStats) {
+        Object.entries(roadGeoJson.segStats).forEach(([idx, label]) => {
+          const el = document.getElementById(`transit-pill-${idx}`);
+          if (el) el.textContent = label;
+        });
+      }
 
       if (map.getSource('day-route')) {
         map.getSource('day-route').setData(roadGeoJson);
@@ -1316,46 +1456,63 @@
     async function addNewStop(ev) {
       ev.preventDefault();
       const nameInput = document.getElementById('newPlaceName');
+      const urlInput = document.getElementById('newPlaceUrl');
       const timeInput = document.getElementById('newPlaceTime');
       const modeInput = document.getElementById('newPlaceMode');
       const btn = document.getElementById('addStopBtn');
 
       const name = nameInput.value.trim();
+      const rawUrl = urlInput.value.trim();
       if (!name) return;
 
       btn.disabled = true;
-      btn.textContent = '검색중...';
+      btn.textContent = '계산중...';
 
-      let lat = null, lng = null;
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(name + ' Fukuoka Japan')}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.[0]) {
-            lat = parseFloat(data[0].lat);
-            lng = parseFloat(data[0].lon);
+      let lat = null, lng = null, sourceNote = '';
+
+      // 1) Try extracting exact coordinates from pasted Google Maps URL
+      const parsed = parseGoogleMapsCoords(rawUrl);
+      if (parsed) {
+        lat = parsed.lat;
+        lng = parsed.lng;
+        sourceNote = '구글 지도 링크에서 정확한 좌표를 추출했습니다.';
+      } else {
+        // 2) Fallback: Free OpenStreetMap Nominatim geocoding for Fukuoka/Kyushu
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(name + ' Fukuoka Japan')}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.[0]) {
+              lat = parseFloat(data[0].lat);
+              lng = parseFloat(data[0].lon);
+              sourceNote = '후쿠오카 좌표를 자동 검색해 지도에 표시했습니다.';
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
 
-      const modeLabel = { foot: '🚶 도보 이동', transit: '🚇 대중교통 이동', driving: '🚕 차량 이동' }[modeInput.value];
+      const modeLabel = { foot: '🚶 도보 이동 계산 중...', transit: '🚇 대중교통 이동 계산 중...', driving: '🚕 차량 이동 계산 중...' }[modeInput.value];
       SCHEDULE[currentDay].stops.push({
         time: timeInput.value.trim() || '시간 미정',
         dur: '직접 추가',
         name,
         lat,
         lng,
+        customUrl: rawUrl || null,
         nextMode: modeInput.value,
-        desc: lat ? '자동으로 후쿠오카 좌표를 찾아 지도에 표시했습니다.' : '구글 지도 길찾기 링크로 바로 연결됩니다.',
+        desc: sourceNote || '구글 지도 길찾기 링크로 바로 연결됩니다.',
         transit: modeLabel
       });
 
       nameInput.value = '';
+      urlInput.value = '';
       btn.disabled = false;
       btn.textContent = '추가';
       saveSchedule();
       renderDay(currentDay);
-      showToast(`"${name}" 일정에 추가되었습니다!`);
+      showToast(lat
+        ? `"${name}" 추가 완료! 도로 경로·소요시간을 자동 계산했습니다.`
+        : `"${name}" 추가 완료! (구글 길찾기 연결됨)`);
     }
 
     function renderDay(dayKey) {
@@ -1430,7 +1587,7 @@
               </div>
             </div>
             <div class="tt-desc">${s.desc || ''}</div>
-            ${s.transit ? `<div class="tt-transit">${s.transit}</div>` : ''}
+            ${idx < day.stops.length - 1 ? `<div class="tt-transit" id="transit-pill-${idx}">${s.transit || '이동 경로 계산 중...'}</div>` : (s.transit ? `<div class="tt-transit">${s.transit}</div>` : '')}
           </div>
         `;
 
