@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>후쿠오카 3박 4일 여행 계획표 (2027.02.16 – 02.19)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    :root {
+      --sdm-bg: #FFFFFF;
+      --sdm-bg-lavender: #F1F1FB;
+      --sdm-bg-light: #F8F8F8;
+      --sdm-bg-dark: #000000;
+
+      --sdm-ink: #111111;
+      --sdm-ink-body: #374151;
+      --sdm-ink-kr: #6B7280;
+      --sdm-ink-muted: #8E95A2;
+
+      --sdm-soft-pink: #FFE3F2;
+      --sdm-pink: #FF9CD2;
+      --sdm-purple: #7E8DF7;
+      --sdm-blue: #408CFE;
+
+      --day1: #408CFE;
+      --day2: #7E8DF7;
+      --day3: #E06C9F;
+      --day4: #111111;
+
+      --sdm-hairline: #E5E7EB;
+      --sdm-radius-card: 12px;
+      --sdm-font: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --sdm-inner-width: 1360px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+
+    body {
+      font-family: var(--sdm-font);
+      background: var(--sdm-bg);
+      color: var(--sdm-ink);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      width: 100%;
+      overflow-x: clip;
+    }
+
+    .sdm-canvas, .sdm-slide, .sdm-inner,
+    .sdm-header-split > *, .sdm-header-flow > *,
+    .sdm-hero-strip > *, .sdm-planner-grid > *,
+    .sdm-summary-bar > *, .sdm-food-grid > *,
+    .sdm-budget-totals > *, .sdm-check-grid > * {
+      min-width: 0;
+    }
+
+    /* Sticky Topbar */
+    .sdm-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sdm-hairline);
+    }
+    .sdm-topbar-inner {
+      width: 100%;
+      max-width: var(--sdm-inner-width);
+      margin: 0 auto;
+      padding: 13px clamp(16px, 4vw, 64px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .sdm-brand-mark {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .sdm-brand-mark span {
+      color: var(--sdm-ink-muted);
+      font-weight: 400;
+      margin-left: 8px;
+      font-size: 12.5px;
+    }
+    .sdm-nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sdm-nav-wrap::-webkit-scrollbar { display: none; }
+    .sdm-nav-wrap a {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--sdm-ink-kr);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .sdm-nav-wrap a:hover { color: var(--sdm-ink); }
+    .sdm-btn-sm {
+      border: 1px solid var(--sdm-hairline);
+      background: #FFFFFF;
+      color: var(--sdm-ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sdm-btn-sm:hover { border-color: var(--sdm-ink); }
+    .sdm-btn-sm.primary {
+      background: var(--sdm-ink);
+      border-color: var(--sdm-ink);
+      color: #FFFFFF;
+    }
+    .sdm-btn-sm.primary:hover { opacity: 0.86; }
+
+    /* Sections */
+    .sdm-canvas { width: 100%; background: var(--sdm-bg); overflow-x: clip; }
+    .sdm-slide {
+      width: 100%;
+      background: var(--sdm-bg);
+      padding: clamp(44px, 5vw, 72px) 0;
+      scroll-margin-top: 56px;
+    }
+    .sdm-slide--flush { padding: 0; }
+    .sdm-slide--light { background: var(--sdm-bg-light); }
+    .sdm-inner {
+      width: 100%;
+      max-width: var(--sdm-inner-width);
+      margin: 0 auto;
+      padding-inline: clamp(16px, 4vw, 64px);
+    }
+
+    /* Typography */
+    .sdm-eyebrow { font-size: 12px; font-weight: 600; color: var(--sdm-ink-muted); margin-bottom: 8px; }
+    .sdm-title { font-size: clamp(24px, 2.8vw, 34px); font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
+    .sdm-title .accent { color: var(--sdm-purple); }
+    .sdm-body-main { font-size: 14px; color: var(--sdm-ink); line-height: 1.65; }
+    .sdm-body-sub { font-size: 13px; color: var(--sdm-ink-kr); line-height: 1.65; margin-top: 6px; }
+
+    .sdm-header-split, .sdm-header-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+      gap: clamp(20px, 3.5vw, 44px);
+      align-items: start;
+      margin-bottom: 26px;
+    }
+    .sdm-flow-title { font-size: 18px; font-weight: 600; line-height: 1.38; letter-spacing: -0.02em; }
+
+    /* Hero */
+    .sdm-hero {
+      width: 100%;
+      padding: clamp(40px, 5vw, 64px) 0 clamp(32px, 4vw, 48px);
+      background:
+        radial-gradient(circle at 78% 38%, rgba(126, 141, 247, 0.22), transparent 42%),
+        radial-gradient(circle at 60% 72%, rgba(255, 156, 210, 0.2), transparent 36%),
+        var(--sdm-bg);
+      border-bottom: 1px solid var(--sdm-hairline);
+    }
+    .sdm-hero-display {
+      font-size: clamp(32px, 4.2vw, 46px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 12px 0 12px;
+    }
+    .sdm-hero-display .accent { color: var(--sdm-purple); }
+    .sdm-hero-strip {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--sdm-hairline);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .sdm-cell-label { font-size: 11.5px; font-weight: 600; color: var(--sdm-ink-muted); margin-bottom: 4px; }
+    .sdm-cell-val { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Day Tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .day-tab {
+      text-align: left;
+      border: 1px solid var(--sdm-hairline);
+      background: #FFFFFF;
+      border-radius: var(--sdm-radius-card);
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .day-tab:hover { border-color: var(--sdm-ink); }
+    .day-tab.active {
+      background: var(--sdm-ink);
+      border-color: var(--sdm-ink);
+      color: #FFFFFF;
+    }
+    .day-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sdm-ink-muted);
+      margin-bottom: 4px;
+    }
+    .day-tab.active .day-tab-top { color: rgba(255, 255, 255, 0.72); }
+    .day-tab-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+    .day-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Summary Strip */
+    .sdm-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .summary-chip {
+      border: 1px solid var(--sdm-hairline);
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 12px 15px;
+    }
+    .summary-chip-k { font-size: 11px; font-weight: 600; color: var(--sdm-ink-muted); margin-bottom: 2px; }
+    .summary-chip-v { font-size: 13px; font-weight: 600; color: var(--sdm-ink); }
+
+    /* Split: Editable Queue Timetable + Sticky Map */
+    .sdm-planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .timetable-card {
+      border: 1px solid var(--sdm-hairline);
+      border-radius: var(--sdm-radius-card);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .timetable-head {
+      padding: 14px 18px;
+      background: var(--sdm-bg-light);
+      border-bottom: 1px solid var(--sdm-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .timetable-head h3 { font-size: 15.5px; font-weight: 700; }
+    .tt-head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Draggable Queue Row */
+    .tt-list { display: flex; flex-direction: column; }
+    .tt-row {
+      display: grid;
+      grid-template-columns: 22px 92px 28px 1fr;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--sdm-hairline);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      align-items: start;
+      background: #FFFFFF;
+    }
+    .tt-row:last-child { border-bottom: none; }
+    .tt-row:hover, .tt-row.active { background: #F8FAFF; }
+    .tt-row.dragging { opacity: 0.4; background: #EEF2FF; }
+    .tt-row.drag-over { border-top: 2.5px solid var(--sdm-blue); }
+
+    .tt-drag-handle {
+      color: var(--sdm-ink-muted);
+      font-size: 15px;
+      line-height: 1;
+      padding-top: 5px;
+      cursor: grab;
+      user-select: none;
+      text-align: center;
+    }
+    .tt-drag-handle:active { cursor: grabbing; }
+
+    .tt-time {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sdm-ink);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .tt-dur {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sdm-ink-muted);
+      margin-top: 2px;
+    }
+    .tt-pin {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .tt-place-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .tt-place-name { font-size: 14.5px; font-weight: 700; color: var(--sdm-ink); }
+    .tt-row-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tt-mini-btn {
+      border: 1px solid var(--sdm-hairline);
+      background: #FFFFFF;
+      color: var(--sdm-ink-body);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tt-mini-btn:hover { border-color: var(--sdm-ink); color: var(--sdm-ink); }
+    .tt-mini-btn.danger:hover { border-color: #DC2626; color: #DC2626; }
+    .tt-map-a {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sdm-blue);
+      text-decoration: none;
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+    .tt-map-a:hover { text-decoration: underline; }
+    .tt-desc { font-size: 13px; color: var(--sdm-ink-body); line-height: 1.55; }
+    .tt-transit {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sdm-ink-body);
+      background: var(--sdm-bg-light);
+      border: 1px solid var(--sdm-hairline);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Inline Edit Form inside a Row */
+    .tt-edit-box {
+      padding: 16px 18px;
+      background: #F9FAFB;
+      border-bottom: 1px solid var(--sdm-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tt-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tt-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sdm-ink-muted);
+      margin-bottom: 4px;
+    }
+    .tt-field input, .tt-field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--sdm-hairline);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+    .tt-edit-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    /* Add Stop Footer */
+    .tt-add-bar {
+      padding: 14px 18px;
+      background: var(--sdm-bg-light);
+      border-top: 1px solid var(--sdm-hairline);
+    }
+    .tt-add-form {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr 0.9fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tt-add-form input, .tt-add-form select {
+      padding: 8px 10px;
+      border: 1px solid var(--sdm-hairline);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #FFFFFF;
+      min-width: 0;
+    }
+
+    /* Sticky Map */
+    .map-panel {
+      position: sticky;
+      top: 72px;
+      border: 1px solid var(--sdm-hairline);
+      border-radius: var(--sdm-radius-card);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .map-toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--sdm-hairline);
+      background: var(--sdm-bg-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    #dayMap { width: 100%; height: 560px; z-index: 1; background: #EEF1F6; }
+    .map-foot {
+      padding: 10px 16px;
+      font-size: 11.5px;
+      color: var(--sdm-ink-muted);
+      border-top: 1px solid var(--sdm-hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .route-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(17, 17, 17, 0.28);
+      cursor: pointer;
+    }
+    .maplibregl-popup-content {
+      border-radius: 12px !important;
+      padding: 13px 15px !important;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.16) !important;
+      font-family: var(--sdm-font) !important;
+    }
+
+    /* Food List Section */
+    .food-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .food-pill {
+      border: 1px solid var(--sdm-hairline);
+      background: #FFFFFF;
+      color: var(--sdm-ink-body);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .food-pill.active { background: var(--sdm-ink); border-color: var(--sdm-ink); color: #FFFFFF; }
+    .sdm-food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .food-card {
+      border: 1px solid var(--sdm-hairline);
+      border-radius: var(--sdm-radius-card);
+      padding: 18px 20px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .food-card.hidden { display: none; }
+    .food-card-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--sdm-ink-muted); margin-bottom: 4px; }
+    .food-card h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
+    .food-card-area { font-size: 12px; color: var(--sdm-ink-muted); margin-bottom: 8px; }
+    .food-card p { font-size: 13px; color: var(--sdm-ink-body); line-height: 1.55; }
+    .food-card-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--sdm-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Budget */
+    .sdm-budget-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--sdm-hairline); margin-bottom: 6px; font-size: 13px;
+    }
+    .sdm-fx-input { width: 78px; padding: 5px 8px; border: 1px solid var(--sdm-hairline); border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 600; text-align: right; }
+    .sdm-table-wrap { width: 100%; overflow-x: auto; }
+    table.sdm-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+    table.sdm-table th, table.sdm-table td { padding: 13px 8px; border-bottom: 1px solid var(--sdm-hairline); text-align: left; }
+    table.sdm-table th { font-size: 11.5px; font-weight: 600; color: var(--sdm-ink-muted); }
+    table.sdm-table td.num, table.sdm-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .sdm-text-input { width: 100%; min-width: 120px; padding: 6px 8px; border: 1px solid var(--sdm-hairline); border-radius: 6px; font-family: inherit; font-size: 13px; }
+    .sdm-num-input { width: 112px; padding: 6px 8px; border: 1px solid var(--sdm-hairline); border-radius: 6px; font-family: inherit; font-size: 13.5px; font-weight: 600; text-align: right; }
+    .sdm-cur-select { padding: 6px; border: 1px solid var(--sdm-hairline); border-radius: 6px; font-family: inherit; font-size: 12.5px; background: #FFF; }
+    .sdm-del-btn { border: none; background: transparent; color: var(--sdm-ink-muted); cursor: pointer; font-size: 14px; padding: 2px 6px; }
+    .sdm-add-btn {
+      margin-top: 14px; padding: 8px 16px; border: 1px dashed var(--sdm-ink-muted);
+      background: #FFFFFF; color: var(--sdm-ink); border-radius: 8px;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .sdm-budget-totals { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sdm-total-box { border: 1px solid var(--sdm-hairline); border-radius: var(--sdm-radius-card); padding: 18px 22px; background: #FFFFFF; }
+    .sdm-total-box.dark { background: var(--sdm-ink); border-color: var(--sdm-ink); color: #FFFFFF; }
+    .sdm-total-label { font-size: 11.5px; font-weight: 600; color: var(--sdm-ink-muted); margin-bottom: 6px; }
+    .sdm-total-box.dark .sdm-total-label { color: rgba(255, 255, 255, 0.72); }
+    .sdm-total-val { font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Checklist */
+    .sdm-progress-track { width: 100%; height: 4px; background: var(--sdm-hairline); border-radius: 999px; margin-bottom: 22px; overflow: hidden; }
+    .sdm-progress-fill { height: 100%; width: 0%; background: var(--sdm-ink); transition: width 0.25s ease; }
+    .sdm-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 44px); }
+    .sdm-check-col-title { font-size: 12px; font-weight: 700; padding-bottom: 10px; border-bottom: 1.5px solid var(--sdm-ink); margin-bottom: 6px; }
+    .sdm-check-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--sdm-hairline); cursor: pointer; font-size: 13.5px; }
+    .sdm-check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--sdm-ink); margin-top: 2px; flex-shrink: 0; }
+    .sdm-check-item small { display: block; font-size: 12px; color: var(--sdm-ink-kr); margin-top: 2px; }
+    .sdm-check-item.done { opacity: 0.45; text-decoration: line-through; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--sdm-ink);
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .sdm-outro { text-align: center; padding: 56px 24px; border-top: 1px solid var(--sdm-hairline); }
+    .print-all-days { display: none; }
+
+    @media (max-width: 1024px) {
+      .sdm-hero-strip, .day-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sdm-planner-grid { grid-template-columns: 1fr; }
+      .sdm-food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-panel { position: static; }
+      #dayMap { height: 400px; }
+    }
+    @media (max-width: 780px) {
+      .sdm-header-split, .sdm-header-flow, .sdm-summary-bar,
+      .sdm-budget-totals, .sdm-check-grid, .tt-edit-grid, .tt-add-form { grid-template-columns: 1fr; gap: 12px; }
+      .tt-row { grid-template-columns: 20px 1fr; gap: 8px; }
+      .tt-pin { display: none; }
+    }
+    @media (max-width: 560px) {
+      .sdm-hero-strip, .day-tabs, .sdm-food-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sdm-topbar, .day-tabs, .map-panel, .tt-add-bar, .tt-row-controls, .tt-drag-handle, .sdm-add-btn, .sdm-del-btn, #foodlist { display: none !important; }
+      .sdm-planner-grid { display: none !important; }
+      .print-all-days { display: block !important; }
+      .print-day-block { page-break-inside: avoid; margin-bottom: 20px; border: 1px solid #DDD; border-radius: 8px; padding: 14px; }
+      .print-day-block h3 { font-size: 15px; margin-bottom: 8px; border-bottom: 1px solid #111; padding-bottom: 5px; }
+      .print-row { display: grid; grid-template-columns: 105px 1fr; gap: 12px; padding: 5px 0; border-bottom: 1px dashed #E5E7EB; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="sdm-topbar">
+    <div class="sdm-topbar-inner">
+      <div class="sdm-brand-mark">후쿠오카 3박 4일 <span>2027.02.16(화) – 02.19(금)</span></div>
+      <nav class="sdm-nav-wrap">
+        <a href="#planner">01 시간표·동선</a>
+        <a href="#foodlist">02 맛집 리스트</a>
+        <a href="#budget">03 경비</a>
+        <a href="#checklist">04 체크리스트</a>
+        <button class="sdm-btn-sm" onclick="copyShareLink()">공유 링크 복사</button>
+        <button class="sdm-btn-sm primary" onclick="window.print()">PDF/인쇄</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sdm-canvas">
+
+    <!-- 01. HERO -->
+    <section class="sdm-slide sdm-slide--flush">
+      <div class="sdm-hero">
+        <div class="sdm-inner">
+          <div style="font-size:12px; font-weight:600; color:var(--sdm-ink-kr);">2인 후쿠오카 여행 · 실시간 편집 가능한 동선 큐</div>
+          <h1 class="sdm-hero-display">
+            2월 <span class="accent">후쿠오카</span> 3박 4일,<br />
+            요일별 시간표 &amp; 이동 동선.
+          </h1>
+          <p class="sdm-body-sub" style="max-width: 720px; margin-top: 0;">
+            일정을 <strong>드래그하거나 ▲/▼ 버튼</strong>으로 자유롭게 옮기고, <strong>시간·장소·메모를 직접 수정</strong>할 수 있습니다.
+            순서를 바꾸면 <strong>실제 도로 경로와 이전→다음 구글 지도 길찾기</strong>가 자동으로 다시 연결됩니다.
+          </p>
+
+          <div class="sdm-hero-strip">
+            <div>
+              <div class="sdm-cell-label">가는 편 · 2/16 (화)</div>
+              <div class="sdm-cell-val">김해 07:30 → 후쿠오카 08:30</div>
+            </div>
+            <div>
+              <div class="sdm-cell-label">오는 편 · 2/19 (금)</div>
+              <div class="sdm-cell-val">후쿠오카 16:00 → 김해 17:00</div>
+            </div>
+            <div>
+              <div class="sdm-cell-label">확정 숙소 (3박 · 고정)</div>
+              <div class="sdm-cell-val">엔호텔 하카타 (231,864원)</div>
+            </div>
+            <div>
+              <div class="sdm-cell-label">항공+숙소 확정 (2인)</div>
+              <div class="sdm-cell-val">558,564원 (1인 279,282원)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. EDITABLE DAY-BY-DAY QUEUE + MAP -->
+    <section id="planner" class="sdm-slide sdm-slide--light">
+      <div class="sdm-inner">
+        <div class="sdm-header-split">
+          <div>
+            <div class="sdm-eyebrow">여행 큐 · 시간표 &amp; 실제 도로 지도</div>
+            <h2 class="sdm-title">화 · 수 · 목 · 금<br /><span class="accent">드래그</span>로 동선 편집</h2>
+          </div>
+          <div>
+            <p class="sdm-body-main">
+              왼쪽 시간표에서 <strong>⋮⋮ 드래그</strong> 또는 <strong>▲/▼</strong> 버튼으로 순서를 바꾸고, <strong>수정</strong> 버튼으로 시간(몇 시~몇 시)·장소·이동수단을 바로 편집하세요.
+            </p>
+            <p class="sdm-body-sub">
+              수정 내용은 브라우저에 자동 저장되며, 상단 <strong>공유 링크 복사</strong>를 누르면 동행자에게 똑같은 수정본을 카톡으로 바로 보낼 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 DAY TABS -->
+        <div class="day-tabs" id="dayTabs">
+          <button class="day-tab active" onclick="selectDay('tue', this)">
+            <div class="day-tab-top"><span>1일차 · 2/16</span><span class="day-dot" style="background:var(--day1);"></span></div>
+            <div class="day-tab-title">화요일 · 입국·하카타·나카스</div>
+          </button>
+          <button class="day-tab" onclick="selectDay('wed', this)">
+            <div class="day-tab-top"><span>2일차 · 2/17</span><span class="day-dot" style="background:var(--day2);"></span></div>
+            <div class="day-tab-title">수요일 · 1일 버스투어</div>
+          </button>
+          <button class="day-tab" onclick="selectDay('thu', this)">
+            <div class="day-tab-top"><span>3일차 · 2/18</span><span class="day-dot" style="background:var(--day3);"></span></div>
+            <div class="day-tab-title">목요일 · 텐진·다이묘 쇼핑</div>
+          </button>
+          <button class="day-tab" onclick="selectDay('fri', this)">
+            <div class="day-tab-top"><span>4일차 · 2/19</span><span class="day-dot" style="background:var(--day4);"></span></div>
+            <div class="day-tab-title">금요일 · 막판 쇼핑·귀국</div>
+          </button>
+        </div>
+
+        <!-- SUMMARY STRIP -->
+        <div class="sdm-summary-bar">
+          <div class="summary-chip">
+            <div class="summary-chip-k">오늘의 동선 순서</div>
+            <div class="summary-chip-v" id="sumRoute"></div>
+          </div>
+          <div class="summary-chip">
+            <div class="summary-chip-k">이동 요약</div>
+            <div class="summary-chip-v" id="sumTransit"></div>
+          </div>
+          <div class="summary-chip">
+            <div class="summary-chip-k">체크 포인트</div>
+            <div class="summary-chip-v" id="sumTip"></div>
+          </div>
+        </div>
+
+        <!-- QUEUE + MAP SPLIT -->
+        <div class="sdm-planner-grid">
+          <div class="timetable-card">
+            <div class="timetable-head">
+              <h3 id="ttTitle">화요일 시간표 (2/16)</h3>
+              <div class="tt-head-actions">
+                <button class="sdm-btn-sm" onclick="resetSchedule()">기본 일정 복원</button>
+              </div>
+            </div>
+
+            <div class="tt-list" id="ttList"></div>
+
+            <!-- ADD NEW STOP FORM -->
+            <div class="tt-add-bar">
+              <div style="font-size:12px; font-weight:700; color:var(--sdm-ink);">+ 이 요일에 새 장소 직접 추가 (후쿠오카 좌표 자동 검색)</div>
+              <form class="tt-add-form" onsubmit="addNewStop(event)">
+                <input id="newPlaceName" type="text" placeholder="장소명 (예: 이치란 본점, 오호리 스벅)" required />
+                <input id="newPlaceTime" type="text" placeholder="시간 (예: 15:00–16:00)" value="15:00–16:00" />
+                <select id="newPlaceMode">
+                  <option value="foot">도보 이동 🚶</option>
+                  <option value="transit">대중교통 🚇</option>
+                  <option value="driving">차량·택시 🚕</option>
+                </select>
+                <button type="submit" class="sdm-btn-sm primary" id="addStopBtn">추가</button>
+              </form>
+            </div>
+          </div>
+
+          <aside class="map-panel">
+            <div class="map-toolbar">
+              <strong id="mapTitle">화요일 이동 지도</strong>
+              <span style="font-size:11.5px; color:var(--sdm-ink-muted); font-weight:600;">컬러 상세 · 한국어 지도</span>
+            </div>
+            <div id="dayMap"></div>
+            <div class="map-foot">
+              <span id="routeStatus">실제 도로 경로 불러오는 중...</span>
+              <span>실선: 차량·버스 · 점선: 도보</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- PRINT-ONLY FULL 4-DAY DOCUMENT -->
+        <div class="print-all-days" id="printAllDays"></div>
+      </div>
+    </section>
+
+    <!-- 03. CURATED FOOD LIST (ONE-CLICK ADD TO QUEUE) -->
+    <section id="foodlist" class="sdm-slide">
+      <div class="sdm-inner">
+        <div class="sdm-header-split">
+          <div>
+            <div class="sdm-eyebrow">검증된 후쿠오카 맛집 리스트</div>
+            <h2 class="sdm-title">클릭 한 번으로<br /><span class="accent">일정 큐</span>에 추가</h2>
+          </div>
+          <div>
+            <p class="sdm-body-main">
+              <strong>엔호텔 하카타</strong>와 <strong>텐진·다이묘</strong> 주변 핵심 맛집 15곳입니다. 각 카드의 <strong>'+ 현재 요일에 추가'</strong> 버튼을 누르면 좌표·도로경로·구글 길찾기까지 한 번에 시간표로 들어갑니다.
+            </p>
+            <p class="sdm-body-sub">현재 선택된 요일 탭에 자동으로 추가되며, 추가 후 위 시간표에서 순서와 시간을 자유롭게 조정하세요.</p>
+          </div>
+        </div>
+
+        <div class="food-filters" id="foodFilters">
+          <button class="food-pill active" onclick="filterFood('all', this)">전체</button>
+          <button class="food-pill" onclick="filterFood('ramen', this)">라멘·우동</button>
+          <button class="food-pill" onclick="filterFood('nabe', this)">모츠나베·미즈타키</button>
+          <button class="food-pill" onclick="filterFood('meat', this)">와규·우설·함바그</button>
+          <button class="food-pill" onclick="filterFood('local', this)">명란·스시·고마사바</button>
+          <button class="food-pill" onclick="filterFood('yatai', this)">야타이·베이커리·카페</button>
+        </div>
+
+        <div class="sdm-food-grid" id="foodGrid"></div>
+      </div>
+    </section>
+
+    <!-- 04. BUDGET CALCULATOR -->
+    <section id="budget" class="sdm-slide sdm-slide--light">
+      <div class="sdm-inner">
+        <div class="sdm-header-flow">
+          <div class="sdm-flow-title">경비 계산기<br />확정 고정 + 추가 입력</div>
+          <div>
+            <p class="sdm-body-main">확정된 <strong>항공권(326,700원) + 엔호텔 하카타 3박(231,864원) = 558,564원</strong>은 고정 처리되어 있습니다.</p>
+            <p class="sdm-body-sub">버스투어·식비·쇼핑 금액이 확정될 때마다 아래 '+ 경비 항목 추가' 버튼으로 바로 합산하세요.</p>
+          </div>
+        </div>
+
+        <div class="sdm-budget-bar">
+          <span style="color:var(--sdm-ink-kr);">2인 기준 · 추가 항목은 실시간 합산</span>
+          <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+            <span>적용 환율 100엔 =</span>
+            <input class="sdm-fx-input" type="number" id="fxRate" value="930" step="10" oninput="calcBudget()" />
+            <span>원</span>
+          </label>
+        </div>
+
+        <div class="sdm-table-wrap">
+          <table class="sdm-table">
+            <thead>
+              <tr>
+                <th>항목</th>
+                <th>메모 (2인 기준)</th>
+                <th class="num">금액</th>
+                <th class="num">원화 환산</th>
+                <th style="width:44px; text-align:center;">상태</th>
+              </tr>
+            </thead>
+            <tbody id="budgetBody">
+              <tr data-fixed-krw="326700">
+                <td><strong>항공권 (확정)</strong></td>
+                <td style="color:var(--sdm-ink-kr);">김해 ↔ 후쿠오카 2인 왕복</td>
+                <td class="num" style="font-weight:600;">326,700 원</td>
+                <td class="num row-krw" style="font-weight:600;">326,700 원</td>
+                <td style="text-align:center; font-size:11px; color:var(--sdm-ink-muted);">고정</td>
+              </tr>
+              <tr data-fixed-krw="231864">
+                <td><strong>엔호텔 하카타 3박 (확정)</strong></td>
+                <td style="color:var(--sdm-ink-kr);">2/16–19 · 3박 (2인)</td>
+                <td class="num" style="font-weight:600;">231,864 원</td>
+                <td class="num row-krw" style="font-weight:600;">231,864 원</td>
+                <td style="text-align:center; font-size:11px; color:var(--sdm-ink-muted);">고정</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button class="sdm-add-btn" onclick="addBudgetRow()">+ 경비 항목 추가 (버스투어·식비·쇼핑 등)</button>
+
+        <div class="sdm-budget-totals">
+          <div class="sdm-total-box">
+            <div class="sdm-total-label">추가 현지 지출 (엔화)</div>
+            <div class="sdm-total-val" id="totalJpy">0 엔</div>
+          </div>
+          <div class="sdm-total-box">
+            <div class="sdm-total-label">1인당 경비</div>
+            <div class="sdm-total-val" id="perPerson">0 원</div>
+          </div>
+          <div class="sdm-total-box dark">
+            <div class="sdm-total-label">2인 총 경비 합계</div>
+            <div class="sdm-total-val" id="totalKrw">0 원</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. CHECKLIST -->
+    <section id="checklist" class="sdm-slide">
+      <div class="sdm-inner">
+        <div class="sdm-header-flow">
+          <div class="sdm-flow-title">체크리스트<br />출국 전 준비</div>
+          <div>
+            <p class="sdm-body-main">확정된 항공·숙소는 체크 완료 상태입니다. 남은 항목을 체크하며 준비하세요.</p>
+            <p class="sdm-body-sub" id="checkCount">0 / 8 완료 · 자동 저장</p>
+          </div>
+        </div>
+
+        <div class="sdm-progress-track"><div class="sdm-progress-fill" id="progressFill"></div></div>
+
+        <div class="sdm-check-grid">
+          <div>
+            <div class="sdm-check-col-title">01 · 예약 &amp; 일정</div>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c1" checked /><div><strong>항공권 확정 (326,700원)</strong><small>2/16 07:30 출발 · 2/19 16:00 출국</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c2" checked /><div><strong>엔호텔 하카타 3박 확정 (231,864원)</strong><small>2/16 체크인 – 2/19 체크아웃</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c3" /><div><strong>수요일(2/17) 1일 버스투어 예약</strong><small>다자이후·유후인·벳푸 (하카타역 치쿠시구치 출발)</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c4" /><div><strong>인기 식당 사전 예약</strong><small>니쿠이치(1개월 전 오픈), 모츠나베(오오야마/야마나카)</small></div></label>
+          </div>
+          <div>
+            <div class="sdm-check-col-title">02 · 출국 필수품</div>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c5" /><div><strong>여권 실물 (면세 쇼핑 시 매일 휴대)</strong><small>유효기간 6개월 이상 확인</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c6" /><div><strong>비짓재팬웹 입국·세관 QR 저장</strong><small>오프라인 캡처 권장</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c7" /><div><strong>이심(eSIM) &amp; 여행자보험</strong><small>출국 전날 설치</small></div></label>
+            <label class="sdm-check-item"><input type="checkbox" data-id="c8" /><div><strong>트래블 카드 + 엔화 현금 + 110V 돼지코</strong><small>야타이 현금 · 족욕용 손수건 · 보조배터리(기내 반입)</small></div></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="sdm-outro">
+      <div class="sdm-outro-thanks">후쿠오카 3박 4일 여행 계획표</div>
+      <div class="sdm-outro-credits">2027.02.16 (화) – 02.19 (금) · 2인 · 엔호텔 하카타</div>
+    </footer>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ======================================================
+       DEFAULT SCHEDULE (GOOGLE-VERIFIED TIMES & COORDS)
+    ====================================================== */
+    const DEFAULT_SCHEDULE = {
+      tue: {
+        label: '화요일 시간표 (2/16 · 1일차)',
+        mapTitle: '화요일 실제 도로 동선 (하카타 · 오호리 · 나카스)',
+        color: '#408CFE',
+        transitSummary: '구글 실측 · 공항 택시 11분 + 지하철 2회 + 도보',
+        tip: '엔호텔→캐널시티 도보 4분 · 나카스→호텔 도보 9분 · 야타이 현금 필수',
+        stops: [
+          { time: '07:30–08:30', dur: '비행 1시간', name: '후쿠오카공항 국제선 도착', lat: 33.5859, lng: 130.4439, nextMode: 'driving', desc: '김해 07:30 출발 → 08:30 도착. 입국심사·수하물 수령(약 45분).', transit: '🚕 차량 11분 (4.4 km) → 엔호텔 하카타' },
+          { time: '09:30–09:45', dur: '짐 보관', name: '엔호텔 하카타 (짐 보관)', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '체크인 전 프론트에 캐리어 보관 후 가볍게 시내 출발.', transit: '🚶 도보 20분 (1.4 km) 또는 택시 5분 → 하카타 잇소우' },
+          { time: '10:05–11:10', dur: '첫 식사', name: '하카타 잇소우 (또는 신신라멘)', lat: 33.5881, lng: 130.4272, nextMode: 'transit', desc: '오픈런 돈코츠 라멘 첫 끼. (데이토스 신신라멘 이용 시 호텔서 도보 9분)', transit: '🚇 대중교통 22분 (차량 13분) → 오호리 공원' },
+          { time: '11:35–13:35', dur: '산책·카페', name: '오호리 공원 & 마이즈루 공원', lat: 33.5861, lng: 130.3764, nextMode: 'transit', desc: '호수뷰 스타벅스 커피 타임 + 2월 중순 마이즈루 공원 매화 산책.', transit: '🚇 대중교통 20~24분 (3.3 km) → 엔호텔 하카타' },
+          { time: '14:00–16:00', dur: '휴식 2시간', name: '엔호텔 하카타 체크인 & 휴식', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '새벽 비행 피로 회복 및 옷 정비.', transit: '🚶 도보 4분 → 캐널시티 하카타' },
+          { time: '16:05–18:00', dur: '구경·분수쇼', name: '캐널시티 하카타', lat: 33.5898, lng: 130.4108, nextMode: 'foot', desc: '매시 정각·30분 분수쇼 관람 및 가벼운 워밍업 구경.', transit: '🚶 도보 13분 (차량 4분) → KITTE 하카타' },
+          { time: '18:15–19:45', dur: '저녁 식사', name: '모츠나베 오오야마 (KITTE 하카타)', lat: 33.5893, lng: 130.4193, nextMode: 'foot', desc: '미소(된장) 모츠나베 + 짬뽕면 사리. (사전 예약 권장)', transit: '🚶 도보 17분 (1.2 km · 차량 5분) → 나카스 야타이' },
+          { time: '20:05–21:45', dur: '야타이 2차', name: '나카스 야타이 거리', lat: 33.5919, lng: 130.4067, nextMode: 'foot', desc: '강변 야경 & 야키토리·오뎅·생맥주.', transit: '🚶 도보 9분 (차량 3분) → 엔호텔 하카타 귀가' }
+        ]
+      },
+      wed: {
+        label: '수요일 시간표 (2/17 · 2일차)',
+        mapTitle: '수요일 실제 도로 동선 (다자이후 · 유후인 · 벳푸 버스투어)',
+        color: '#7E8DF7',
+        transitSummary: '구글 실측 · 고속도로 버스 이동 총 약 4시간 10분',
+        tip: '유후인은 3~5℃ 더 추움(목도리·핫팩) · 족욕 손수건 · 니쿠이치 1개월 전 예약',
+        stops: [
+          { time: '07:35–07:50', dur: '집결 이동', name: '하카타역 치쿠시구치 집결', lat: 33.5902, lng: 130.4222, nextMode: 'driving', desc: '엔호텔 하카타에서 도보 14분 (1.0 km). 편의점 간식 구매 후 08:00 출발.', transit: '🚌 고속도로 차량 21분 (버스 약 35분) → 다자이후' },
+          { time: '08:40–10:00', dur: '관광 1시간 20분', name: '다자이후 텐만구', lat: 33.5215, lng: 130.5349, nextMode: 'driving', desc: '2월 매화 명소 & 스타벅스 콘셉트 스토어 & 갓 구운 우메가에모찌.', transit: '🚌 차량 1시간 30분 → 유후인 긴린코' },
+          { time: '11:30–14:30', dur: '자유 3시간', name: '유후인 (유노츠보 & 긴린코 호수)', lat: 33.2666, lng: 131.3694, nextMode: 'driving', desc: '점심 유후마부시 신(솥밥) · 금상 고로케 · 밀히 치즈케이크 · 호수 산책.', transit: '🚌 차량 30분 → 벳푸 가마도지옥' },
+          { time: '15:00–16:10', dur: '온천 1시간 10분', name: '벳푸 가마도지옥', lat: 33.3168, lng: 131.4730, nextMode: 'driving', desc: '코발트빛 온천 구경 + 무료 족욕 체험 + 온천달걀·라무네.', transit: '🚌 차량 1시간 48분 (143 km) → 하카타역 복귀' },
+          { time: '18:10–19:00', dur: '정비', name: '엔호텔 하카타 잠깐 휴식', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '하카타역 복귀 후 호텔 들러 발 쉬고 저녁 출발.', transit: '🚶 도보 16분 (택시 5분) → 야키니쿠 니쿠이치' },
+          { time: '19:20–21:00', dur: '저녁 식사', name: '야키니쿠 니쿠이치 (하카타점)', lat: 33.5864, lng: 130.4253, nextMode: 'foot', desc: '가성비 흑모와규 7종 모둠 + 생맥주. (1개월 전 예약 필수, 대안: 바쿠로)', transit: '🚶 도보 16분 (택시 5분) → 호텔 귀가' }
+        ]
+      },
+      thu: {
+        label: '목요일 시간표 (2/18 · 3일차)',
+        mapTitle: '목요일 실제 도로 동선 (텐진 · 다이묘 쇼핑 집중)',
+        color: '#E06C9F',
+        transitSummary: '구글 실측 · 텐진~다이묘 도보 8~10분권 · 돈키→호텔 도보 12분',
+        tip: '면세용 여권 실물 필수 · 편한 운동화 · 17:30 호텔 짐 드롭 추천',
+        stops: [
+          { time: '09:15–10:30', dur: '아침 식사', name: '원조 하카타 멘타이주', lat: 33.5914, lng: 130.4029, nextMode: 'foot', desc: '호텔에서 도보 15분 (1.1 km). 통명란 덮밥 + 츠케멘 아침.', transit: '🚶 도보 9~10분 → 후쿠오카 파르코·지하상가' },
+          { time: '10:40–13:00', dur: '쇼핑 1부', name: '텐진 지하상가 · 파르코 · 이와타야', lat: 33.5906, lng: 130.3987, nextMode: 'foot', desc: '지하상가 잡화 · 파르코 캐릭터샵/패션 · 백화점 게스트카드 5% 추가할인.', transit: '🚶 도보 3분 → 효탄스시' },
+          { time: '13:10–14:20', dur: '점심 식사', name: '효탄스시 (또는 키와미야 함바그)', lat: 33.5898, lng: 130.3999, nextMode: 'foot', desc: '제철 초밥 런치 세트 또는 파르코 지하 철판 함바그 택1.', transit: '🚶 도보 8분 → 다이묘 거리' },
+          { time: '14:30–17:15', dur: '쇼핑 2부', name: '다이묘 거리 편집샵 & 카페', lat: 33.5877, lng: 130.3944, nextMode: 'transit', desc: '슈프림·스투시·휴먼메이드·빔즈·빈티지샵 + 블루보틀/노커피 휴식.', transit: '🚇 대중교통 17분 (2.0 km · 택시 8분) → 호텔 짐 드롭' },
+          { time: '17:35–18:35', dur: '짐 드롭', name: '엔호텔 하카타 쇼핑백 내려놓기', lat: 33.5887, lng: 130.4150, nextMode: 'driving', desc: '무거운 쇼핑백을 방에 두고 양손 가볍게 마지막 밤 출발.', transit: '🚕 택시 7분 (또는 대중교통 15분) → 텐진' },
+          { time: '19:00–21:00', dur: '저녁·야타이', name: '고마사바 이자카야 & 텐진 야타이', lat: 33.5924, lng: 130.3992, nextMode: 'foot', desc: '참깨 고등어회·야키토리 후, 현지인 비율 높은 텐진 야타이(코킨짱·마미짱).', transit: '🚶 도보 10분 → 돈키호테 나카스점' },
+          { time: '21:15–22:45', dur: '면세 쇼핑', name: '돈키호테 나카스점 (24시간)', lat: 33.5936, lng: 130.4063, nextMode: 'foot', desc: '동전파스·카베진·과자·위스키 일괄 면세 구매.', transit: '🚶 도보 12분 → 엔호텔 하카타 귀가·패킹' }
+        ]
+      },
+      fri: {
+        label: '금요일 시간표 (2/19 · 4일차)',
+        mapTitle: '금요일 실제 도로 동선 (체크아웃 · 라라포트 · 공항)',
+        color: '#111111',
+        transitSummary: '구글 실측 · 풀풀 도보 2분 · 공항 택시 11분',
+        tip: '액체류 위탁 수하물 체크 · 14:00 공항 도착 목표 (16:00 출국)',
+        stops: [
+          { time: '09:00–09:15', dur: '체크아웃', name: '엔호텔 하카타 체크아웃 & 짐 보관', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '프론트 짐 보관. 액체류(화장품·주류·젤리) 위탁 캐리어 패킹 확인.', transit: '🚶 도보 2분 → 풀풀 하카타' },
+          { time: '09:20–10:00', dur: '아침', name: '풀풀 하카타 (명란바게트)', lat: 33.5885, lng: 130.4148, nextMode: 'transit', desc: '호텔 바로 앞 도보 2분! 갓 구운 명란바게트 + 커피로 여유로운 아침.', transit: '🚌 대중교통 28분 (3.8 km · 택시 12분) → 라라포트' },
+          { time: '10:30–12:00', dur: '막판 쇼핑', name: '라라포트 후쿠오카 (또는 하카타 마잉)', lat: 33.5646, lng: 130.4408, nextMode: 'transit', desc: 'A안: 실물 뉴건담·유니클로·로피아 / B안: 하카타역 마잉(멘베이·히요코·딸기 과자).', transit: '🚌 대중교통 17분 (3.4 km) → 하카타역' },
+          { time: '12:20–13:20', dur: '마지막 점심', name: '하카타 멘카이도 (또는 탄야 하카타)', lat: 33.5902, lng: 130.4207, nextMode: 'driving', desc: '하카타역 데이토스 라멘 거리에서 마지막 라멘 또는 우설 정식.', transit: '🚶 호텔 짐 회수(7분) → 🚕 차량 11분 공항' },
+          { time: '14:00–16:00', dur: '출국 수속', name: '후쿠오카공항 국제선 (16:00 출국)', lat: 33.5859, lng: 130.4439, nextMode: 'driving', desc: '출국심사 & 공항 면세점(로이스·도쿄바나나). 16:00 출발 → 17:00 김해 도착!', transit: '✈️ 17:00 김해공항 도착' }
+        ]
+      }
+    };
+
+    /* CURATED FOOD LIST WITH EXACT COORDS */
+    const FOOD_LIST = [
+      { cat: 'ramen', tag: '라멘', name: '하카타 잇소우 본점', area: '하카타역 동쪽 · 호텔 도보 20분', desc: '거품이 올라온 진한 돈코츠 카푸치노, 찐 로컬파 1순위.', lat: 33.5881, lng: 130.4272 },
+      { cat: 'ramen', tag: '라멘', name: '신신라멘 (하카타 데이토스)', area: '하카타역 · 호텔 도보 9분', desc: '잡내 없이 깔끔한 돈코츠, 교자·볶음밥 조합 추천.', lat: 33.5902, lng: 130.4212 },
+      { cat: 'ramen', tag: '라멘', name: '이치란 본점', area: '나카스 · 호텔 도보 10분', desc: '24시간 영업, 야식·해장용으로 실패 없는 기본기.', lat: 33.5932, lng: 130.4075 },
+      { cat: 'ramen', tag: '우동', name: '우동 타이라 (うどん平)', area: '하카타 · 호텔 도보 8분', desc: '부드러운 후쿠오카식 면 + 바삭한 우엉튀김 로컬 1티어.', lat: 33.5867, lng: 130.4170 },
+      { cat: 'ramen', tag: '우동', name: '다이치노 우동 (하카타)', area: '하카타역 지하 · 호텔 도보 7분', desc: '투명하고 쫄깃한 면발과 거대한 우엉튀김이 시그니처.', lat: 33.5897, lng: 130.4182 },
+      { cat: 'nabe', tag: '모츠나베', name: '모츠나베 오오야마 (KITTE)', area: '하카타역 · 호텔 도보 10분', desc: '미소(된장) 모츠나베 정석, 깔끔하고 2인 예약 편리.', lat: 33.5893, lng: 130.4193 },
+      { cat: 'nabe', tag: '모츠나베', name: '모츠나베 야마나카', area: '하카타/아카사카 · 예약 권장', desc: '깊은 미소 국물과 고급스러운 인테리어의 유명 모츠나베.', lat: 33.5884, lng: 130.4227 },
+      { cat: 'nabe', tag: '미즈타키', name: '하카타 하나미도리', area: '나카스 · 호텔 도보 9분', desc: '진한 닭육수 미즈타키(닭전골), 곱창 부담스러울 때 최고.', lat: 33.5924, lng: 130.4060 },
+      { cat: 'meat', tag: '야키니쿠', name: '야키니쿠 니쿠이치 하카타점', area: '하카타 · 호텔 도보 16분 (예약필수)', desc: '가성비 최강 흑모와규 7종 모둠. 1개월 전 예약 필수.', lat: 33.5864, lng: 130.4253 },
+      { cat: 'meat', tag: '야키니쿠', name: '야키니쿠 바쿠로 하카타점', area: '하카타 · 니쿠이치 대안 1순위', desc: '직영 정육 흑모와규 전문점, 깔끔한 퀄리티.', lat: 33.5925, lng: 130.4165 },
+      { cat: 'meat', tag: '우설', name: '탄야 하카타', area: '하카타역 1번가 · 호텔 도보 8분', desc: '숯불 우설 정식, 아침·점심 가성비 최강.', lat: 33.5900, lng: 130.4203 },
+      { cat: 'meat', tag: '함바그', name: '키와미야 함바그 (텐진 파르코)', area: '텐진 파르코 지하 1층', desc: '직접 철판에 구워 먹는 육즙 가득 함바그.', lat: 33.5906, lng: 130.3987 },
+      { cat: 'local', tag: '명란덮밥', name: '원조 하카타 멘타이주', area: '텐진 중앙공원 앞 · 도보 15분', desc: '07:00 오픈, 통명란 덮밥 + 츠케멘 아침 식사 최적.', lat: 33.5914, lng: 130.4029 },
+      { cat: 'local', tag: '스시', name: '효탄스시 (텐진)', area: '텐진 · 쇼핑 중 런치 추천', desc: '가성비 최고 제철 스시, 구운 아나고·런치 세트 인기.', lat: 33.5898, lng: 130.3999 },
+      { cat: 'local', tag: '고마사바', name: '하카타 고마사바야', area: '아카사카역 인근', desc: '후쿠오카 명물 참깨 고등어회 정식 로컬 성지.', lat: 33.5918, lng: 130.3897 },
+      { cat: 'yatai', tag: '야타이', name: '텐진 야타이 (코킨짱·마미짱)', area: '텐진 쇼와도리 · 현금 필수', desc: '나카스보다 현지인 비율 높고 합리적인 포장마차 거리.', lat: 33.5924, lng: 130.3992 },
+      { cat: 'yatai', tag: '베이커리', name: '풀풀 하카타 (명란바게트)', area: '엔호텔 하카타 도보 2분!', desc: '겉바속촉 갓 구운 명란바게트 1티어.', lat: 33.5885, lng: 130.4148 },
+      { cat: 'yatai', tag: '카페', name: '다코메카 (DACOMECCA)', area: '하카타역 앞 · 호텔 도보 7분', desc: '일본 전국구 인기 베이커리, 오픈런 추천.', lat: 33.5888, lng: 130.4184 }
+    ];
+
+    /* ======================================================
+       STATE MANAGEMENT (LOCALSTORAGE + URL HASH SHARE)
+    ====================================================== */
+    const PLAN_KEY = 'fukuoka_2027_plan_v3';
+    const HOTEL_COORD = '33.5887,130.4150';
+    let SCHEDULE = loadInitialSchedule();
+    let currentDay = 'tue';
+    let editingIdx = null;
+    let dragSrcIdx = null;
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    }
+
+    function encodeState(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeState(str) {
+      let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function loadInitialSchedule() {
+      try {
+        if (location.hash.startsWith('#plan=')) {
+          const decoded = decodeState(location.hash.slice(6));
+          if (decoded && decoded.tue && decoded.wed && decoded.thu && decoded.fri) {
+            localStorage.setItem(PLAN_KEY, JSON.stringify(decoded));
+            setTimeout(() => showToast('공유된 최신 여행 일정을 불러왔습니다!'), 400);
+            return decoded;
+          }
+        }
+        const saved = localStorage.getItem(PLAN_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.tue && parsed.wed && parsed.thu && parsed.fri) return parsed;
+        }
+      } catch (e) {}
+      return cloneDefault();
+    }
+
+    function saveSchedule() {
+      localStorage.setItem(PLAN_KEY, JSON.stringify(SCHEDULE));
+      delete routeCache[currentDay];
+      buildPrintDocument();
+    }
+
+    function resetSchedule() {
+      if (!confirm('수정한 일정을 모두 초기화하고 기본 일정으로 복원할까요?')) return;
+      SCHEDULE = cloneDefault();
+      editingIdx = null;
+      localStorage.removeItem(PLAN_KEY);
+      if (location.hash.startsWith('#plan=')) history.replaceState(null, '', location.pathname);
+      Object.keys(routeCache).forEach(k => delete routeCache[k]);
+      renderDay(currentDay);
+      buildPrintDocument();
+      showToast('기본 일정으로 복원되었습니다.');
+    }
+
+    async function copyShareLink() {
+      try {
+        const encoded = encodeState(SCHEDULE);
+        const url = `${location.origin}${location.pathname}#plan=${encoded}`;
+        await navigator.clipboard.writeText(url);
+        showToast('수정본 공유 링크가 복사되었습니다! 카톡으로 보내보세요.');
+      } catch (e) {
+        showToast('링크 복사에 실패했습니다. 주소창을 복사해 주세요.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ======================================================
+       SMART GOOGLE MAPS DIRECTIONS URL (AUTO-UPDATES ON REORDER!)
+    ====================================================== */
+    function modeToGoogle(mode) {
+      if (mode === 'foot' || mode === 'walking') return 'walking';
+      if (mode === 'transit') return 'transit';
+      return 'driving';
+    }
+
+    function placeParam(stop) {
+      if (typeof stop.lat === 'number' && typeof stop.lng === 'number') {
+        return `${stop.lat},${stop.lng}`;
+      }
+      return encodeURIComponent(stop.name + ' 후쿠오카');
+    }
+
+    function getGoogleMapsUrl(dayKey, idx) {
+      const stops = SCHEDULE[dayKey].stops;
+      const cur = stops[idx];
+      const num = idx + 1;
+      if (idx > 0) {
+        const prev = stops[idx - 1];
+        const mode = modeToGoogle(prev.nextMode);
+        return {
+          url: `https://www.google.com/maps/dir/?api=1&origin=${placeParam(prev)}&destination=${placeParam(cur)}&travelmode=${mode}&hl=ko`,
+          label: `${idx}번 → ${num}번 길찾기 ↗`
+        };
+      }
+      if (dayKey === 'wed' || dayKey === 'thu') {
+        return {
+          url: `https://www.google.com/maps/dir/?api=1&origin=${HOTEL_COORD}&destination=${placeParam(cur)}&travelmode=walking&hl=ko`,
+          label: `호텔 → ${num}번 길찾기 ↗`
+        };
+      }
+      return {
+        url: `https://www.google.com/maps/search/?api=1&query=${placeParam(cur)}&hl=ko`,
+        label: `구글 지도 보기 ↗`
+      };
+    }
+
+    /* ======================================================
+       MAP (OpenFreeMap Bright Korean Vector + OSRM Road Routing)
+    ====================================================== */
+    const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
+    let map, currentMarkers = [], isStyleReady = false;
+    const routeCache = {};
+
+    function applyKoreanLabels() {
+      if (!map) return;
+      const style = map.getStyle();
+      if (!style || !style.layers) return;
+      style.layers.forEach(layer => {
+        if (layer.type !== 'symbol') return;
+        const tf = map.getLayoutProperty(layer.id, 'text-field');
+        if (!tf) return;
+        if (JSON.stringify(tf).includes('name')) {
+          map.setLayoutProperty(layer.id, 'text-field', [
+            'coalesce', ['get', 'name:ko'], ['get', 'name'], ['get', 'name:latin']
+          ]);
+        }
+      });
+    }
+
+    function initMap() {
+      if (typeof maplibregl === 'undefined') {
+        renderDay('tue');
+        buildPrintDocument();
+        return;
+      }
+      map = new maplibregl.Map({
+        container: 'dayMap',
+        style: MAP_STYLE_URL,
+        center: [130.415, 33.589],
+        zoom: 13
+      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.on('style.load', () => {
+        isStyleReady = true;
+        applyKoreanLabels();
+        drawDayOnMap(currentDay);
+      });
+      renderDay('tue');
+      buildPrintDocument();
+    }
+
+    async function fetchRoadGeometry(dayKey) {
+      if (routeCache[dayKey]) return routeCache[dayKey];
+      const stops = SCHEDULE[dayKey].stops.filter(s => typeof s.lat === 'number' && typeof s.lng === 'number');
+      const features = [];
+
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        const profile = a.nextMode === 'foot' ? 'foot' : 'driving';
+        let geom = { type: 'LineString', coordinates: [[a.lng, a.lat], [b.lng, b.lat]] };
+        try {
+          const res = await fetch(`https://router.project-osrm.org/route/v1/${profile}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.routes?.[0]?.geometry) geom = json.routes[0].geometry;
+          }
+        } catch (e) {}
+        features.push({ type: 'Feature', properties: { mode: profile }, geometry: geom });
+      }
+      const fc = { type: 'FeatureCollection', features };
+      routeCache[dayKey] = fc;
+      return fc;
+    }
+
+    async function drawDayOnMap(dayKey) {
+      if (!map || !isStyleReady) return;
+      const day = SCHEDULE[dayKey];
+      const statusEl = document.getElementById('routeStatus');
+      if (statusEl) statusEl.textContent = '실제 도로 경로 계산 중...';
+
+      currentMarkers.forEach(m => m.remove());
+      currentMarkers = [];
+      ['day-route-drive', 'day-route-foot'].forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
+      if (map.getSource('day-route')) map.removeSource('day-route');
+
+      const bounds = new maplibregl.LngLatBounds();
+      let hasCoords = false;
+
+      day.stops.forEach((s, idx) => {
+        if (typeof s.lat !== 'number' || typeof s.lng !== 'number') {
+          currentMarkers.push(null);
+          return;
+        }
+        hasCoords = true;
+        bounds.extend([s.lng, s.lat]);
+        const el = document.createElement('div');
+        el.className = 'route-pin';
+        el.style.background = day.color;
+        el.textContent = idx + 1;
+
+        const gm = getGoogleMapsUrl(dayKey, idx);
+        const popup = new maplibregl.Popup({ offset: 18 }).setHTML(`
+          <div style="min-width:195px; font-family:Pretendard,sans-serif;">
+            <div style="font-size:11px;font-weight:700;color:${day.color};">${idx + 1}번 · ${s.time}</div>
+            <div style="font-size:14px;font-weight:700;margin:2px 0 4px;">${s.name}</div>
+            <div style="font-size:12px;color:#374151;margin-bottom:6px;">${s.desc || ''}</div>
+            <a target="_blank" href="${gm.url}" style="font-size:12px;font-weight:600;color:#408CFE;text-decoration:none;">${gm.label}</a>
+          </div>
+        `);
+        const marker = new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).setPopup(popup).addTo(map);
+        currentMarkers.push(marker);
+      });
+
+      if (hasCoords) map.fitBounds(bounds, { padding: 52, duration: 450 });
+
+      const roadGeoJson = await fetchRoadGeometry(dayKey);
+      if (currentDay !== dayKey || !isStyleReady) return;
+
+      if (map.getSource('day-route')) {
+        map.getSource('day-route').setData(roadGeoJson);
+      } else {
+        map.addSource('day-route', { type: 'geojson', data: roadGeoJson });
+        map.addLayer({
+          id: 'day-route-drive', type: 'line', source: 'day-route',
+          filter: ['==', ['get', 'mode'], 'driving'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': day.color, 'line-width': 4, 'line-opacity': 0.88 }
+        });
+        map.addLayer({
+          id: 'day-route-foot', type: 'line', source: 'day-route',
+          filter: ['==', ['get', 'mode'], 'foot'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': day.color, 'line-width': 3.5, 'line-opacity': 0.9, 'line-dasharray': [1.8, 1.8] }
+        });
+      }
+      if (statusEl) statusEl.textContent = '실제 도로 경로 표시 완료 · 순서 변경 시 자동 갱신';
+    }
+
+    /* ======================================================
+       QUEUE RENDERING, DRAG-AND-DROP, INLINE EDIT, ADD/DELETE
+    ====================================================== */
+    function selectDay(dayKey, btn) {
+      currentDay = dayKey;
+      editingIdx = null;
+      document.querySelectorAll('#dayTabs .day-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderDay(dayKey);
+    }
+
+    function moveStop(idx, delta) {
+      const stops = SCHEDULE[currentDay].stops;
+      const target = idx + delta;
+      if (target < 0 || target >= stops.length) return;
+      [stops[idx], stops[target]] = [stops[target], stops[idx]];
+      editingIdx = null;
+      saveSchedule();
+      renderDay(currentDay);
+    }
+
+    function deleteStop(idx) {
+      SCHEDULE[currentDay].stops.splice(idx, 1);
+      editingIdx = null;
+      saveSchedule();
+      renderDay(currentDay);
+      showToast('일정이 삭제되었습니다.');
+    }
+
+    function saveInlineEdit(idx, ev) {
+      ev.preventDefault();
+      const s = SCHEDULE[currentDay].stops[idx];
+      const newDay = document.getElementById('edDay').value;
+      s.time = document.getElementById('edTime').value.trim() || s.time;
+      s.dur = document.getElementById('edDur').value.trim();
+      s.name = document.getElementById('edName').value.trim() || s.name;
+      s.desc = document.getElementById('edDesc').value.trim();
+      s.nextMode = document.getElementById('edMode').value;
+      s.transit = document.getElementById('edTransit').value.trim();
+
+      if (newDay !== currentDay) {
+        SCHEDULE[currentDay].stops.splice(idx, 1);
+        SCHEDULE[newDay].stops.push(s);
+        delete routeCache[newDay];
+        showToast('다른 요일로 이동했습니다!');
+      } else {
+        showToast('수정 완료!');
+      }
+      editingIdx = null;
+      saveSchedule();
+      renderDay(currentDay);
+    }
+
+    async function addNewStop(ev) {
+      ev.preventDefault();
+      const nameInput = document.getElementById('newPlaceName');
+      const timeInput = document.getElementById('newPlaceTime');
+      const modeInput = document.getElementById('newPlaceMode');
+      const btn = document.getElementById('addStopBtn');
+
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      btn.disabled = true;
+      btn.textContent = '검색중...';
+
+      let lat = null, lng = null;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(name + ' Fukuoka Japan')}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.[0]) {
+            lat = parseFloat(data[0].lat);
+            lng = parseFloat(data[0].lon);
+          }
+        }
+      } catch (e) {}
+
+      const modeLabel = { foot: '🚶 도보 이동', transit: '🚇 대중교통 이동', driving: '🚕 차량 이동' }[modeInput.value];
+      SCHEDULE[currentDay].stops.push({
+        time: timeInput.value.trim() || '시간 미정',
+        dur: '직접 추가',
+        name,
+        lat,
+        lng,
+        nextMode: modeInput.value,
+        desc: lat ? '자동으로 후쿠오카 좌표를 찾아 지도에 표시했습니다.' : '구글 지도 길찾기 링크로 바로 연결됩니다.',
+        transit: modeLabel
+      });
+
+      nameInput.value = '';
+      btn.disabled = false;
+      btn.textContent = '추가';
+      saveSchedule();
+      renderDay(currentDay);
+      showToast(`"${name}" 일정에 추가되었습니다!`);
+    }
+
+    function renderDay(dayKey) {
+      const day = SCHEDULE[dayKey];
+      document.getElementById('sumRoute').textContent = day.stops.map(s => s.name.split(' (')[0]).join(' → ') || '일정 없음';
+      document.getElementById('sumTransit').textContent = day.transitSummary;
+      document.getElementById('sumTip').textContent = day.tip;
+      document.getElementById('ttTitle').textContent = day.label;
+      document.getElementById('mapTitle').textContent = day.mapTitle;
+
+      const listEl = document.getElementById('ttList');
+      listEl.innerHTML = '';
+
+      if (isStyleReady) drawDayOnMap(dayKey);
+
+      day.stops.forEach((s, idx) => {
+        if (editingIdx === idx) {
+          const box = document.createElement('form');
+          box.className = 'tt-edit-box';
+          box.onsubmit = (e) => saveInlineEdit(idx, e);
+          box.innerHTML = `
+            <div class="tt-edit-grid">
+              <div class="tt-field"><label>시간 (몇 시 ~ 몇 시)</label><input id="edTime" value="${s.time}" required /></div>
+              <div class="tt-field"><label>짧은 라벨 (예: 점심, 쇼핑)</label><input id="edDur" value="${s.dur || ''}" /></div>
+              <div class="tt-field"><label>장소명</label><input id="edName" value="${s.name}" required /></div>
+              <div class="tt-field"><label>다음 이동 수단 (길찾기 연동)</label>
+                <select id="edMode">
+                  <option value="foot" ${s.nextMode === 'foot' ? 'selected' : ''}>도보 🚶</option>
+                  <option value="transit" ${s.nextMode === 'transit' ? 'selected' : ''}>대중교통 🚇</option>
+                  <option value="driving" ${s.nextMode === 'driving' ? 'selected' : ''}>차량·택시·버스 🚕</option>
+                </select>
+              </div>
+              <div class="tt-field" style="grid-column:1/-1;"><label>메모 / 할 일</label><input id="edDesc" value="${s.desc || ''}" /></div>
+              <div class="tt-field"><label>다음 이동 안내 텍스트</label><input id="edTransit" value="${s.transit || ''}" /></div>
+              <div class="tt-field"><label>요일 옮기기</label>
+                <select id="edDay">
+                  <option value="tue" ${dayKey === 'tue' ? 'selected' : ''}>화요일 (2/16)</option>
+                  <option value="wed" ${dayKey === 'wed' ? 'selected' : ''}>수요일 (2/17)</option>
+                  <option value="thu" ${dayKey === 'thu' ? 'selected' : ''}>목요일 (2/18)</option>
+                  <option value="fri" ${dayKey === 'fri' ? 'selected' : ''}>금요일 (2/19)</option>
+                </select>
+              </div>
+            </div>
+            <div class="tt-edit-actions">
+              <button type="button" class="tt-mini-btn danger" onclick="deleteStop(${idx})">이 일정 삭제</button>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="sdm-btn-sm" onclick="editingIdx=null; renderDay('${dayKey}');">취소</button>
+                <button type="submit" class="sdm-btn-sm primary">저장</button>
+              </div>
+            </div>
+          `;
+          listEl.appendChild(box);
+          return;
+        }
+
+        const gm = getGoogleMapsUrl(dayKey, idx);
+        const row = document.createElement('div');
+        row.className = 'tt-row';
+        row.draggable = true;
+        row.innerHTML = `
+          <div class="tt-drag-handle" title="드래그해서 순서 이동">⋮⋮</div>
+          <div class="tt-time">${s.time}<span class="tt-dur">${s.dur || ''}</span></div>
+          <div class="tt-pin" style="background:${day.color};">${idx + 1}</div>
+          <div>
+            <div class="tt-place-top">
+              <span class="tt-place-name">${s.name}</span>
+              <div class="tt-row-controls" onclick="event.stopPropagation();">
+                <button class="tt-mini-btn" onclick="moveStop(${idx}, -1)" title="위로">▲</button>
+                <button class="tt-mini-btn" onclick="moveStop(${idx}, 1)" title="아래로">▼</button>
+                <button class="tt-mini-btn" onclick="editingIdx=${idx}; renderDay('${dayKey}');">수정</button>
+                <a class="tt-map-a" target="_blank" href="${gm.url}">${gm.label}</a>
+              </div>
+            </div>
+            <div class="tt-desc">${s.desc || ''}</div>
+            ${s.transit ? `<div class="tt-transit">${s.transit}</div>` : ''}
+          </div>
+        `;
+
+        // Drag & Drop Handlers
+        row.addEventListener('dragstart', () => { dragSrcIdx = idx; row.classList.add('dragging'); });
+        row.addEventListener('dragend', () => { row.classList.remove('dragging'); document.querySelectorAll('.tt-row').forEach(r => r.classList.remove('drag-over')); });
+        row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drag-over'); });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (dragSrcIdx === null || dragSrcIdx === idx) return;
+          const stops = SCHEDULE[currentDay].stops;
+          const [moved] = stops.splice(dragSrcIdx, 1);
+          stops.splice(idx, 0, moved);
+          dragSrcIdx = null;
+          saveSchedule();
+          renderDay(currentDay);
+          showToast('순서를 변경하고 동선·길찾기를 갱신했습니다!');
+        });
+
+        row.onclick = () => {
+          document.querySelectorAll('.tt-row').forEach(r => r.classList.remove('active'));
+          row.classList.add('active');
+          if (map && currentMarkers[idx]) {
+            currentMarkers.forEach(m => { if (m && m.getPopup().isOpen()) m.togglePopup(); });
+            map.flyTo({ center: [s.lng, s.lat], zoom: dayKey === 'wed' ? 12 : 15, duration: 600 });
+            currentMarkers[idx].togglePopup();
+          }
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    /* ======================================================
+       CURATED FOOD LIST (ONE-CLICK ADD)
+    ====================================================== */
+    function renderFoodList() {
+      const grid = document.getElementById('foodGrid');
+      grid.innerHTML = FOOD_LIST.map((f, i) => `
+        <div class="food-card" data-cat="${f.cat}">
+          <div>
+            <div class="food-card-top"><span>${f.tag}</span><a class="tt-map-a" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}&hl=ko">구글 지도 ↗</a></div>
+            <h4>${f.name}</h4>
+            <div class="food-card-area">${f.area}</div>
+            <p>${f.desc}</p>
+          </div>
+          <div class="food-card-foot">
+            <span style="font-size:11.5px; color:var(--sdm-ink-muted);">좌표 포함</span>
+            <button class="sdm-btn-sm primary" onclick="addFoodToDay(${i})">+ 현재 요일에 추가</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterFood(cat, btn) {
+      document.querySelectorAll('#foodFilters .food-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('#foodGrid .food-card').forEach(el => {
+        if (cat === 'all' || el.dataset.cat === cat) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    function addFoodToDay(foodIdx) {
+      const f = FOOD_LIST[foodIdx];
+      SCHEDULE[currentDay].stops.push({
+        time: '시간 설정',
+        dur: f.tag,
+        name: f.name,
+        lat: f.lat,
+        lng: f.lng,
+        nextMode: 'foot',
+        desc: f.desc,
+        transit: '🚶 도보 이동 (수정 버튼으로 시간 조정)'
+      });
+      saveSchedule();
+      renderDay(currentDay);
+      const dayName = { tue: '화요일', wed: '수요일', thu: '목요일', fri: '금요일' }[currentDay];
+      showToast(`"${f.name}" → ${dayName} 큐에 추가되었습니다!`);
+      document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function buildPrintDocument() {
+      const wrap = document.getElementById('printAllDays');
+      wrap.innerHTML = Object.values(SCHEDULE).map(day => `
+        <div class="print-day-block">
+          <h3>${day.label}</h3>
+          ${day.stops.map((s, idx) => `
+            <div class="print-row">
+              <strong>${s.time}</strong>
+              <div><strong>${idx + 1}. ${s.name}</strong> — ${s.desc || ''} ${s.transit ? `<br/><span style="color:#666;">${s.transit}</span>` : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    /* ======================================================
+       BUDGET & CHECKLIST
+    ====================================================== */
+    function addBudgetRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input class="sdm-text-input" type="text" placeholder="항목명 (예: 버스투어)" /></td>
+        <td><input class="sdm-text-input" type="text" placeholder="메모" /></td>
+        <td class="num">
+          <input class="sdm-num-input" type="number" value="0" step="1000" oninput="calcBudget()" />
+          <select class="sdm-cur-select" onchange="calcBudget()"><option value="KRW">원</option><option value="JPY">엔</option></select>
+        </td>
+        <td class="num row-krw">0 원</td>
+        <td style="text-align:center;"><button class="sdm-del-btn" onclick="this.closest('tr').remove(); calcBudget();" title="삭제">✕</button></td>
+      `;
+      document.getElementById('budgetBody').appendChild(tr);
+      calcBudget();
+    }
+
+    function calcBudget() {
+      const rate = (parseFloat(document.getElementById('fxRate').value) || 930) / 100;
+      let totalKrw = 0, totalJpy = 0;
+      document.querySelectorAll('#budgetBody tr').forEach(row => {
+        if (row.dataset.fixedKrw) {
+          const fixed = parseFloat(row.dataset.fixedKrw) || 0;
+          totalKrw += fixed;
+          row.querySelector('.row-krw').textContent = fixed.toLocaleString('ko-KR') + ' 원';
+          return;
+        }
+        const val = parseFloat(row.querySelector('.sdm-num-input').value) || 0;
+        const cur = row.querySelector('.sdm-cur-select').value;
+        let krw = val;
+        if (cur === 'JPY') { totalJpy += val; krw = Math.round(val * rate); }
+        totalKrw += krw;
+        row.querySelector('.row-krw').textContent = krw.toLocaleString('ko-KR') + ' 원';
+      });
+      document.getElementById('totalJpy').textContent = totalJpy.toLocaleString('ko-KR') + ' 엔';
+      document.getElementById('totalKrw').textContent = totalKrw.toLocaleString('ko-KR') + ' 원';
+      document.getElementById('perPerson').textContent = Math.round(totalKrw / 2).toLocaleString('ko-KR') + ' 원';
+    }
+
+    const CHECK_KEY = 'fukuoka_2027_check_v3';
+    function loadChecklist() {
+      const saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+      const boxes = document.querySelectorAll('.sdm-check-item input[type="checkbox"]');
+      boxes.forEach(box => {
+        if (saved[box.dataset.id] !== undefined) box.checked = !!saved[box.dataset.id];
+        box.closest('.sdm-check-item').classList.toggle('done', box.checked);
+        box.addEventListener('change', () => {
+          saved[box.dataset.id] = box.checked;
+          localStorage.setItem(CHECK_KEY, JSON.stringify(saved));
+          box.closest('.sdm-check-item').classList.toggle('done', box.checked);
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const boxes = document.querySelectorAll('.sdm-check-item input[type="checkbox"]');
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById('checkCount').textContent = `${checked} / ${boxes.length} 완료 · 자동 저장`;
+      document.getElementById('progressFill').style.width = Math.round((checked / boxes.length) * 100) + '%';
+    }
+
+    renderFoodList();
+    initMap();
+    calcBudget();
+    loadChecklist();
+  </script>
+</body>
+</html>
