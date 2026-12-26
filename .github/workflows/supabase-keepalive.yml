@@ -1,0 +1,17 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # 매일 한국시간 09:17, 21:17 (UTC 00:17, 12:17) 자동 실행
+    - cron: '17 0,12 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase database
+        run: bash scripts/keepalive.sh

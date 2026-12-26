@@ -36,3 +36,32 @@ create policy "trip_plans_update_room"
 
 -- 실시간(Realtime) 동기화 켜기
 alter publication supabase_realtime add table public.trip_plans;
+
+-- 무료 플랜 7일 미사용 자동 일시중지 방지용 경량 핑 테이블 (Realtime 제외)
+create table if not exists public.keep_alive (
+  id integer primary key check (id = 1),
+  pinged_at timestamptz not null default now()
+);
+
+alter table public.keep_alive enable row level security;
+
+grant select, insert, update on table public.keep_alive to anon, authenticated;
+
+create policy "keep_alive_select_one"
+  on public.keep_alive
+  for select
+  to anon, authenticated
+  using (id = 1);
+
+create policy "keep_alive_insert_one"
+  on public.keep_alive
+  for insert
+  to anon, authenticated
+  with check (id = 1);
+
+create policy "keep_alive_update_one"
+  on public.keep_alive
+  for update
+  to anon, authenticated
+  using (id = 1)
+  with check (id = 1);
