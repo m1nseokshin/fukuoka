@@ -1,5 +1,5 @@
 -- 후쿠오카 3박 4일 실시간 공동 편집용 테이블 (로그인 없이 비공개 룸 키로 동기화)
--- Supabase 대시보드 > SQL Editor에 그대로 붙여 넣고 Run을 누르세요.
+-- Supabase 프로젝트(fukuoka-trip)에 이미 적용된 스키마입니다.
 
 create table if not exists public.trip_plans (
   id text primary key,
@@ -10,13 +10,26 @@ create table if not exists public.trip_plans (
   updated_at timestamptz not null default now()
 );
 
--- RLS 활성화 및 우리 여행 룸(fukuoka-2027-main) 읽기/쓰기 허용
+-- RLS 활성화 및 우리 여행 룸(fukuoka-2027-main) 읽기·쓰기·수정만 허용 (삭제 차단)
 alter table public.trip_plans enable row level security;
 
-drop policy if exists "allow_private_fukuoka_room" on public.trip_plans;
-create policy "allow_private_fukuoka_room"
+grant select, insert, update on table public.trip_plans to anon, authenticated;
+
+create policy "trip_plans_select_room"
   on public.trip_plans
-  for all
+  for select
+  to anon, authenticated
+  using (id = 'fukuoka-2027-main');
+
+create policy "trip_plans_insert_room"
+  on public.trip_plans
+  for insert
+  to anon, authenticated
+  with check (id = 'fukuoka-2027-main');
+
+create policy "trip_plans_update_room"
+  on public.trip_plans
+  for update
   to anon, authenticated
   using (id = 'fukuoka-2027-main')
   with check (id = 'fukuoka-2027-main');
