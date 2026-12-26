@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       /* knowledge/design-system/samsung.md — One UI 9 밝은 화면 토큰 */
@@ -201,6 +202,38 @@
       color: var(--one-text-sub);
       margin-left: 8px;
     }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: var(--one-radius-pill);
+      border: none;
+      background: var(--one-pill-weak);
+      color: var(--one-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--one-dur) var(--one-ease);
+    }
+    .sync-pill:hover { background: var(--one-pill-weak-hover); }
+    .sync-pill.live {
+      background: var(--one-accent-tint);
+      color: var(--one-accent);
+    }
+    [data-theme="dark"] .sync-pill.live { color: #7CC0FF; }
+    .sync-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--one-text-sub);
+      flex-shrink: 0;
+    }
+    .sync-pill.live .sync-dot { background: var(--one-accent); }
+    [data-theme="dark"] .sync-pill.live .sync-dot { background: #7CC0FF; }
+
     .app-bar-icons {
       display: flex;
       align-items: center;
@@ -871,9 +904,12 @@
       <!-- One UI 상단 앱 바 (아이콘 버튼 3개 · §3-5) -->
       <header class="app-bar">
         <div class="app-bar-inner">
-          <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="app-bar-title">후쿠오카 3박 4일</span>
-            <span class="app-bar-meta">One UI 9 · 2027.02.16 – 02.19</span>
+            <button type="button" class="sync-pill" id="syncStatusBtn" onclick="openSyncDialog()" aria-label="실시간 동기화 설정">
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span id="syncStatusText">이 기기만 저장</span>
+            </button>
           </div>
           <div class="app-bar-icons">
             <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="화면 테마 바꾸기" title="밝은/어두운 화면">
@@ -955,7 +991,7 @@
           <!-- 알약형 4일 탭 -->
           <div class="day-seg-bar" role="tablist" aria-label="여행 요일 선택" id="dayTabs">
             <button type="button" class="day-seg" role="tab" aria-selected="true" onclick="selectDay('tue', this)">
-              <span>화 · 2/16</span><span class="sub">하카타</span>
+              <span>화 · 2/16</span><span class="sub">오호리·타워</span>
             </button>
             <button type="button" class="day-seg" role="tab" aria-selected="false" onclick="selectDay('wed', this)">
               <span>수 · 2/17</span><span class="sub">텐진 쇼핑</span>
@@ -964,7 +1000,7 @@
               <span>목 · 2/18</span><span class="sub">유후인</span>
             </button>
             <button type="button" class="day-seg" role="tab" aria-selected="false" onclick="selectDay('fri', this)">
-              <span>금 · 2/19</span><span class="sub">귀국</span>
+              <span>금 · 2/19</span><span class="sub">캐널시티·귀국</span>
             </button>
           </div>
 
@@ -1209,6 +1245,28 @@
     </div>
   </div>
 
+  <!-- Supabase 실시간 동기화 연결 대화 상자 -->
+  <div class="dialog-backdrop" id="syncDialog" role="dialog" aria-modal="true" aria-labelledby="syncDialogTitle">
+    <form class="dialog" onsubmit="saveSyncConfig(event)">
+      <h3 id="syncDialogTitle">실시간 공동 편집 연결</h3>
+      <p>Supabase 프로젝트 주소와 공개 키(anon key)를 넣으면 나와 동행자가 수정할 때마다 실시간으로 같이 반영돼요.</p>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+        <div class="field">
+          <label class="field-label" for="sbUrlInput">Supabase 프로젝트 URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxxx.supabase.co" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="sbKeyInput">공개 키 (anon public key)</label>
+          <input id="sbKeyInput" type="text" placeholder="eyJhbGciOi..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="pill-btn pill-gray" onclick="closeSyncDialog()">닫기</button>
+        <button type="submit" class="pill-btn pill-accent">연결하기</button>
+      </div>
+    </form>
+  </div>
+
   <!-- 상태 토스트 -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
@@ -1216,6 +1274,17 @@
   </div>
 
   <script>
+    /* ======================================================
+       SUPABASE 실시간 공동 편집 설정 (로그인 없이 우리끼리 동기화)
+       프로젝트 생성 후 아래 url과 anonKey만 채워 푸시하면
+       누가 접속해도 바로 실시간 동기화돼요.
+    ====================================================== */
+    const SUPABASE_DEFAULT = {
+      url: '',
+      anonKey: '',
+      roomId: 'fukuoka-2027-main'
+    };
+
     const HOTEL = {
       name: '엔호텔 하카타',
       lat: 33.5887,
@@ -1225,36 +1294,44 @@
     };
     const HOTEL_COORD = `${HOTEL.lat},${HOTEL.lng}`;
 
+    /* ======================================================
+       4일 최적 동선 (캐널시티 막날 배치 + 지인 추천 17곳 반영)
+       화(1일차): 공항 → 숙소 → 잇소우 → 오호리·성터·스벅 → 휴식 → 후쿠오카 타워 일몰 → 니쿠이치 → 나카스
+       수(2일차): 멘타이주 → 파르코·지하상가 → 모토무라/교토가츠규 → 다이묘 → 짐드롭 → 마에다야 모츠나베 → 사시스·돈키호테 텐진
+       목(3일차): 유후인 종일 (유노츠보·코하루/간소분고니쿠주 우동·긴린코·온천) → 하카타 복귀 → 도심 저녁(나가라쿠/멘야가가)
+       금(4일차): 체크아웃 → 풀풀/무츠카도 → 캐널시티 & DANNY CHURROS → 하카타역 미뇽·마잉·점심 → 짐 회수 → 공항
+    ====================================================== */
     const DEFAULT_SCHEDULE = {
       tue: {
         label: '화요일 일정 (2월 16일 · 1일차)',
-        mapTitle: '화요일 동선 · 하카타와 나카스',
-        transitSummary: '공항 택시 11분 · 지하철 2회 · 도보 위주',
-        tip: '엔호텔 하카타에서 캐널시티까지 도보 4분, 나카스까지 도보 9분이에요. 야타이는 현금이 필요해요.',
+        mapTitle: '화요일 동선 · 오호리·후쿠오카 타워·하카타',
+        transitSummary: '공항 택시 11분 · 서쪽 라인(오호리·타워) → 하카타 저녁',
+        tip: '2월 중순 일몰은 18:00쯤이에요. 후쿠오카 타워 노을을 보고 니쿠이치(한 달 전 예약 필수)로 이동해요.',
         stops: [
           { time: '07:30–08:30', dur: '입국', name: '후쿠오카공항 국제선 도착', lat: 33.5859, lng: 130.4439, nextMode: 'driving', desc: '김해 07:30 출발, 08:30 도착이에요. 입국 심사와 수하물 수령에 약 45분 걸려요.', transit: '차량 11분 (4.4km) · 엔호텔 하카타 이동' },
           { time: '09:30–09:45', dur: '숙소', name: '엔호텔 하카타 짐 보관', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '체크인 전에 프론트에 캐리어를 맡기고 시내로 나가요.', transit: '도보 20분 (택시 5분) · 하카타 잇소우 이동' },
           { time: '10:05–11:10', dur: '지인 추천', name: '하카타 잇소우 본점', lat: 33.5881, lng: 130.4272, nextMode: 'transit', desc: '구글 평점 4.0(7,431개) 진한 돈코츠 라멘집이에요. 일찍 가면 대기를 줄일 수 있어요.', transit: '대중교통 22분 · 오호리 공원 이동' },
           { time: '11:35–13:45', dur: '지인 추천', name: '오호리 공원과 후쿠오카 성터 · 스타벅스', lat: 33.5861, lng: 130.3764, nextMode: 'transit', desc: '오호리 공원(4.5)과 스타벅스 오호리공원점(4.4)에서 쉬고, 후쿠오카 성터 매화를 둘러봐요.', transit: '대중교통 22분 · 엔호텔 하카타 이동' },
-          { time: '14:15–16:00', dur: '휴식', name: '엔호텔 하카타 체크인과 휴식', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '새벽 비행 피로를 풀고 저녁 일정 전에 잠시 쉬어요.', transit: '도보 4분 · 캐널시티 하카타 이동' },
-          { time: '16:10–18:00', dur: '지인 추천', name: '캐널시티 하카타와 DANNY CHURROS', lat: 33.5892221, lng: 130.4107588, nextMode: 'foot', desc: '분수쇼를 보고 지인이 추천한 쌀 츄러스(4.3)로 가볍게 간식을 먹어요.', transit: '도보 14분 (택시 5분) · 니쿠이치 이동' },
-          { time: '18:30–20:10', dur: '지인 추천', name: '니쿠이치 하카타점', lat: 33.5864, lng: 130.4253, nextMode: 'foot', desc: '구글 평점 4.5(2,614개) 와규 야키니쿠예요. 방문 한 달 전에 미리 예약해야 해요.', transit: '도보 18분 (택시 6분) · 나카스 이동' },
-          { time: '20:30–22:00', dur: '야타이', name: '나카스 야타이 거리', lat: 33.5919, lng: 130.4067, nextMode: 'foot', desc: '강변 야경을 보며 2차를 즐긴 뒤, 숙소까지 걸어서 9분이면 돌아가요.', transit: '도보 9분 · 엔호텔 하카타 귀가' }
+          { time: '14:15–16:15', dur: '휴식', name: '엔호텔 하카타 체크인과 휴식', lat: 33.5887, lng: 130.4150, nextMode: 'transit', desc: '새벽 비행 피로를 2시간쯤 넉넉히 풀고 노을 시간에 맞춰 나가요.', transit: '버스 25분 (택시 18분) · 후쿠오카 타워 이동' },
+          { time: '16:45–18:05', dur: '지인 추천', name: '후쿠오카 타워 노을과 야경', lat: 33.5932846, lng: 130.35151, nextMode: 'driving', desc: '구글 평점 4.2(24,275개) 전망대예요. 해 질 녘 노을과 시내 야경을 함께 볼 수 있어요.', transit: '택시 18분 (버스 25분) · 니쿠이치 이동' },
+          { time: '18:45–20:30', dur: '지인 추천', name: '니쿠이치 하카타점', lat: 33.5864, lng: 130.4253, nextMode: 'foot', desc: '구글 평점 4.5(2,614개) 와규 야키니쿠예요. 방문 한 달 전에 미리 예약해야 해요.', transit: '도보 18분 (택시 6분) · 나카스 이동' },
+          { time: '20:50–22:15', dur: '야타이', name: '나카스 야타이 거리', lat: 33.5919, lng: 130.4067, nextMode: 'foot', desc: '강변 야경을 보며 2차를 즐긴 뒤, 숙소까지 걸어서 9분이면 돌아가요.', transit: '도보 9분 · 엔호텔 하카타 귀가' }
         ]
       },
       wed: {
         label: '수요일 일정 (2월 17일 · 2일차)',
-        mapTitle: '수요일 동선 · 텐진과 다이묘 쇼핑',
-        transitSummary: '텐진·다이묘 도보 5~10분권 · 17:30 숙소 짐 보관',
-        tip: '면세 쇼핑을 하려면 여권 실물을 꼭 챙겨야 해요. 지인 추천 규카츠와 마에다야 모츠나베를 넣었어요.',
+        mapTitle: '수요일 동선 · 텐진과 다이묘 쇼핑 집중',
+        transitSummary: '텐진·다이묘 반경 500m 도보 순환 · 17:30 숙소 짐 보관',
+        tip: '면세 쇼핑을 하려면 여권 실물을 꼭 챙겨야 해요. 모토무라와 교토가츠규는 3분 거리라 줄 짧은 곳으로 가요.',
         stops: [
           { time: '09:30–10:30', dur: '아침', name: '원조 하카타 멘타이주', lat: 33.5914, lng: 130.4029, nextMode: 'foot', desc: '숙소에서 걸어서 15분이에요. 통명란 덮밥과 츠케멘으로 아침을 먹어요.', transit: '도보 9분 · 파르코 텐진 이동' },
           { time: '10:45–12:45', dur: '지인 추천', name: '파르코 텐진과 텐진 지하상가', lat: 33.5906, lng: 130.3987, nextMode: 'foot', desc: '캐릭터 매장과 의류, 잡화를 한 번에 둘러보는 1차 쇼핑 시간이에요.', transit: '도보 4분 · 모토무라 규카츠 이동' },
-          { time: '13:00–14:15', dur: '지인 추천', name: '모토무라 규카츠', lat: 33.5892391, lng: 130.3972144, nextMode: 'foot', desc: '구글 평점 4.8(14,387개) 규카츠 식당이에요. 대기가 길면 근처 교토가츠규(4.8)로 가도 좋아요.', transit: '도보 6분 · 다이묘 거리 이동' },
+          { time: '13:00–14:15', dur: '지인 추천', name: '모토무라 규카츠 (또는 교토가츠규 텐진)', lat: 33.5892391, lng: 130.3972144, nextMode: 'foot', desc: '구글 평점 4.8(14,387개) 규카츠 식당이에요. 바로 옆 교토가츠규(4.8)와 대기를 비교해 골라요.', transit: '도보 6분 · 다이묘 거리 이동' },
           { time: '14:30–17:15', dur: '쇼핑', name: '다이묘 거리 편집숍과 카페', lat: 33.5877, lng: 130.3944, nextMode: 'transit', desc: '편집숍과 빈티지 매장을 둘러보고 카페에서 다리를 쉬어요.', transit: '대중교통 17분 (택시 8분) · 숙소 짐 보관' },
           { time: '17:35–18:30', dur: '숙소', name: '엔호텔 하카타 쇼핑백 내려놓기', lat: 33.5887, lng: 130.4150, nextMode: 'driving', desc: '무거운 쇼핑백을 방에 두고 가볍게 저녁 먹으러 나가요.', transit: '택시 8분 · 마에다야 다이묘점 이동' },
-          { time: '19:00–20:45', dur: '지인 추천', name: '하카타 모츠나베 마에다야 다이묘점', lat: 33.587385, lng: 130.394053, nextMode: 'foot', desc: '구글 평점 4.7(1,227개) 모츠나베 전문점이에요. 미소 곱창전골과 짬뽕면을 추천해요.', transit: '도보 7분 · 돈키호테 텐진 본점 이동' },
-          { time: '21:00–22:45', dur: '지인 추천', name: '돈키호테 텐진 본점과 스시사카바 사시스', lat: 33.5863485, lng: 130.3980199, nextMode: 'driving', desc: '사시스(4.3)에서 가볍게 한잔하거나 텐진 본점 돈키호테에서 면세품을 정리해요.', transit: '택시 7분 · 엔호텔 하카타 귀가' }
+          { time: '19:00–20:40', dur: '지인 추천', name: '하카타 모츠나베 마에다야 다이묘점', lat: 33.587385, lng: 130.394053, nextMode: 'foot', desc: '구글 평점 4.7(1,227개) 모츠나베 전문점이에요. 미소 곱창전골과 짬뽕면을 추천해요.', transit: '도보 6분 · 스시사카바 사시스 이동' },
+          { time: '20:50–21:45', dur: '지인 추천', name: '스시사카바 사시스 텐진점', lat: 33.5866579, lng: 130.3999967, nextMode: 'foot', desc: '구글 평점 4.3(803개) 텐진 스시 이자카야예요. 가볍게 2차 한잔하기 좋아요.', transit: '도보 2분 · 돈키호테 텐진 본점 이동' },
+          { time: '21:50–22:50', dur: '지인 추천', name: '돈키호테 후쿠오카 텐진 본점', lat: 33.5863485, lng: 130.3980199, nextMode: 'driving', desc: '사시스 바로 옆이에요. 과자와 면세 생필품을 한 번에 사고 택시로 숙소에 돌아가요.', transit: '택시 7분 · 엔호텔 하카타 귀가' }
         ]
       },
       thu: {
@@ -1272,15 +1349,15 @@
         ]
       },
       fri: {
-        label: '금요일 일정 (2월 19일 · 4일차 · 귀국)',
-        mapTitle: '금요일 동선 · 하카타와 후쿠오카공항',
-        transitSummary: '풀풀 도보 2분 · 하카타역 7분 · 공항 택시 11분',
-        tip: '액체류는 위탁 수하물에 넣고, 16:00 출국이라 14:00까지 공항에 도착하는 일정이에요.',
+        label: '금요일 일정 (2월 19일 · 4일차 · 캐널시티·귀국)',
+        mapTitle: '금요일 동선 · 캐널시티·하카타역·공항',
+        transitSummary: '숙소 반경 도보 2~8분 순환 → 숙소 짐 회수 → 공항 택시 11분',
+        tip: '캐널시티가 숙소에서 도보 4분이에요. 체크아웃 후 짐을 맡긴 채 도보로만 알차게 돌고 14:00 공항에 도착해요.',
         stops: [
           { time: '09:00–09:15', dur: '체크아웃', name: '엔호텔 하카타 체크아웃과 짐 보관', lat: 33.5887, lng: 130.4150, nextMode: 'foot', desc: '체크아웃 후 프론트에 캐리어를 맡겨요. 화장품과 젤리 등 액체류 위치를 확인해요.', transit: '도보 2분 · 풀풀 하카타 이동' },
-          { time: '09:20–10:15', dur: '지인 추천', name: '풀풀 하카타와 일 포르노 델 미뇽', lat: 33.5902265, lng: 130.420495, nextMode: 'foot', desc: '숙소 앞 풀풀 명란바게트(도보 2분)와 하카타역 미니 크루아상(4.3)을 맛봐요.', transit: '도보 2분 · 무츠카도 카페 이동' },
-          { time: '10:25–12:00', dur: '지인 추천', name: '무츠카도 카페와 하카타 마잉 기념품', lat: 33.5902949, lng: 130.419715, nextMode: 'foot', desc: '무츠카도 카페(4.1)에서 식빵 브런치를 먹고, 하카타 마잉에서 기념품을 사요.', transit: '도보 3분 · 하카타역 점심 이동' },
-          { time: '12:15–13:20', dur: '점심', name: '하카타 멘카이도 (신신라멘 · 탄야 우설)', lat: 33.5902, lng: 130.4212, nextMode: 'driving', desc: '하카타역에서 마지막 점심을 먹고 숙소로 돌아가 짐을 찾아요(도보 7분).', transit: '차량 11분 · 후쿠오카공항 이동' },
+          { time: '09:20–10:00', dur: '아침', name: '풀풀 하카타 (또는 무츠카도 카페)', lat: 33.5885, lng: 130.4148, nextMode: 'foot', desc: '숙소 바로 앞(도보 2분) 풀풀 명란바게트나 하카타역 무츠카도 카페(4.1)로 아침을 먹어요.', transit: '도보 4분 · 캐널시티 하카타 이동' },
+          { time: '10:05–11:55', dur: '지인 추천', name: '캐널시티 하카타와 DANNY CHURROS', lat: 33.5892221, lng: 130.4107588, nextMode: 'foot', desc: '10시 오픈에 맞춰 분수쇼와 막판 쇼핑을 즐기고, 지인 추천 쌀 츄러스(4.3)도 맛봐요.', transit: '도보 10분 · 하카타역 이동' },
+          { time: '12:05–13:20', dur: '지인 추천', name: '하카타역 점심 · 일 포르노 델 미뇽 · 마잉', lat: 33.5902265, lng: 130.420495, nextMode: 'foot', desc: '신신라멘이나 탄야 우설로 마지막 점심을 먹고, 일 포르노 델 미뇽 크루아상(4.3)과 마잉 기념품을 사요.', transit: '도보 7분 숙소 짐 회수 → 차량 11분 공항' },
           { time: '14:00–16:00', dur: '귀국', name: '후쿠오카공항 국제선 출국', lat: 33.5859, lng: 130.4439, nextMode: 'driving', desc: '출국 심사와 면세점 쇼핑을 마치고 16:00 출발, 17:00 김해공항에 도착해요.', transit: '비행 1시간 · 김해공항 도착' }
         ]
       }
@@ -1336,15 +1413,199 @@
       });
     }
 
-    const PLAN_KEY = 'fukuoka_2027_plan_v5';
-    const BUDGET_KEY = 'fukuoka_2027_budget_v5';
-    const CHECK_KEY = 'fukuoka_2027_check_v5';
+    const PLAN_KEY = 'fukuoka_2027_plan_v6';
+    const BUDGET_KEY = 'fukuoka_2027_budget_v6';
+    const CHECK_KEY = 'fukuoka_2027_check_v6';
+    const SB_CONF_KEY = 'fukuoka_supabase_conf_v1';
+    const CLIENT_ID = Math.random().toString(36).slice(2, 10);
+
+    let sbClient = null;
+    let sbChannel = null;
+    let syncTimer = null;
 
     let SCHEDULE = loadInitialSchedule();
     let currentDay = 'tue';
     let editingIdx = null;
     let dragSrcIdx = null;
     let undoSnapshot = null;
+
+    function getSupabaseConf() {
+      if (SUPABASE_DEFAULT.url && SUPABASE_DEFAULT.anonKey) return SUPABASE_DEFAULT;
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONF_KEY) || 'null');
+        if (saved?.url && saved?.anonKey) return { ...SUPABASE_DEFAULT, ...saved };
+      } catch (e) {}
+      return null;
+    }
+
+    function setSyncBadge(isLive, text) {
+      const btn = document.getElementById('syncStatusBtn');
+      const txt = document.getElementById('syncStatusText');
+      if (!btn || !txt) return;
+      btn.classList.toggle('live', isLive);
+      txt.textContent = text;
+    }
+
+    function openSyncDialog() {
+      const conf = getSupabaseConf();
+      document.getElementById('sbUrlInput').value = conf?.url || '';
+      document.getElementById('sbKeyInput').value = conf?.anonKey || '';
+      document.getElementById('syncDialog').classList.add('open');
+    }
+    function closeSyncDialog() { document.getElementById('syncDialog').classList.remove('open'); }
+
+    async function saveSyncConfig(ev) {
+      ev.preventDefault();
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const anonKey = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !anonKey) {
+        localStorage.removeItem(SB_CONF_KEY);
+        sbClient = null;
+        setSyncBadge(false, '이 기기만 저장');
+        closeSyncDialog();
+        showToast('실시간 동기화 연결을 해제했어요.');
+        return;
+      }
+      localStorage.setItem(SB_CONF_KEY, JSON.stringify({ url, anonKey }));
+      closeSyncDialog();
+      await initSupabaseSync(true);
+    }
+
+    function collectBudgetState() {
+      return {
+        fx: document.getElementById('fxRate').value,
+        rows: Array.from(document.querySelectorAll('#budgetBody tr.custom-budget-row')).map(tr => ({
+          name: tr.querySelector('.b-name').value,
+          memo: tr.querySelector('.b-memo').value,
+          val: parseFloat(tr.querySelector('.b-val').value) || 0,
+          cur: tr.querySelector('.b-cur').value
+        }))
+      };
+    }
+
+    function applyBudgetState(data) {
+      if (!data) return;
+      if (data.fx) document.getElementById('fxRate').value = data.fx;
+      document.querySelectorAll('#budgetBody tr.custom-budget-row').forEach(tr => tr.remove());
+      if (Array.isArray(data.rows)) data.rows.forEach(r => addBudgetRow(r, true));
+      localStorage.setItem(BUDGET_KEY, JSON.stringify(data));
+      calcBudget();
+    }
+
+    function collectChecklistState() {
+      const res = {};
+      document.querySelectorAll('.check-row input[type="checkbox"]').forEach(b => { res[b.dataset.id] = b.checked; });
+      return res;
+    }
+
+    function applyChecklistState(data) {
+      if (!data) return;
+      document.querySelectorAll('.check-row input[type="checkbox"]').forEach(box => {
+        if (data[box.dataset.id] !== undefined) box.checked = !!data[box.dataset.id];
+        box.closest('.check-row').classList.toggle('done', box.checked);
+      });
+      localStorage.setItem(CHECK_KEY, JSON.stringify(data));
+      updateProgress();
+    }
+
+    function pushStateToSupabase() {
+      if (!sbClient) return;
+      clearTimeout(syncTimer);
+      setSyncBadge(true, '저장하는 중...');
+      syncTimer = setTimeout(async () => {
+        try {
+          const { error } = await sbClient.from('trip_plans').upsert({
+            id: SUPABASE_DEFAULT.roomId,
+            schedule: SCHEDULE,
+            budget: collectBudgetState(),
+            checklist: collectChecklistState(),
+            updated_by: CLIENT_ID,
+            updated_at: new Date().toISOString()
+          });
+          if (error) {
+            setSyncBadge(false, '동기화 오류 · 재확인');
+          } else {
+            setSyncBadge(true, '실시간 동기화 중');
+          }
+        } catch (e) {
+          setSyncBadge(false, '오프라인 · 기기 저장');
+        }
+      }, 350);
+    }
+
+    async function initSupabaseSync(fromUserAction = false) {
+      const conf = getSupabaseConf();
+      if (!conf || typeof window.supabase === 'undefined') {
+        setSyncBadge(false, '이 기기만 저장');
+        return;
+      }
+      try {
+        setSyncBadge(true, '연결하는 중...');
+        if (sbChannel && sbClient) await sbClient.removeChannel(sbChannel);
+        sbClient = window.supabase.createClient(conf.url, conf.anonKey);
+
+        const { data, error } = await sbClient
+          .from('trip_plans')
+          .select('*')
+          .eq('id', conf.roomId)
+          .maybeSingle();
+
+        if (error) {
+          setSyncBadge(false, '연결 실패 · 키 확인');
+          if (fromUserAction) showToast('Supabase 연결에 실패했어요. 주소와 키, 테이블을 확인해 주세요.');
+          return;
+        }
+
+        if (data && data.schedule?.tue) {
+          SCHEDULE = data.schedule;
+          localStorage.setItem(PLAN_KEY, JSON.stringify(SCHEDULE));
+          Object.keys(routeCache).forEach(k => delete routeCache[k]);
+          renderDay(currentDay);
+          if (data.budget) applyBudgetState(data.budget);
+          if (data.checklist) applyChecklistState(data.checklist);
+          buildPrintDocument();
+        } else {
+          // 테이블이 비어 있으면 현재 일정을 첫 데이터로 올림
+          await sbClient.from('trip_plans').upsert({
+            id: conf.roomId,
+            schedule: SCHEDULE,
+            budget: collectBudgetState(),
+            checklist: collectChecklistState(),
+            updated_by: CLIENT_ID,
+            updated_at: new Date().toISOString()
+          });
+        }
+
+        sbChannel = sbClient
+          .channel('trip_plans_live')
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'trip_plans',
+            filter: `id=eq.${conf.roomId}`
+          }, (payload) => {
+            const row = payload.new;
+            if (!row || row.updated_by === CLIENT_ID) return;
+            if (row.schedule?.tue) {
+              SCHEDULE = row.schedule;
+              localStorage.setItem(PLAN_KEY, JSON.stringify(SCHEDULE));
+              Object.keys(routeCache).forEach(k => delete routeCache[k]);
+              editingIdx = null;
+              renderDay(currentDay);
+              buildPrintDocument();
+            }
+            if (row.budget) applyBudgetState(row.budget);
+            if (row.checklist) applyChecklistState(row.checklist);
+            showToast('동행자가 수정한 내용을 바로 반영했어요.');
+          })
+          .subscribe();
+
+        setSyncBadge(true, '실시간 동기화 중');
+        if (fromUserAction) showToast('Supabase 실시간 공동 편집이 연결됐어요!');
+      } catch (e) {
+        setSyncBadge(false, '연결 실패 · 기기 저장');
+      }
+    }
 
     function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
     function encodeState(obj) {
@@ -1395,6 +1656,7 @@
       localStorage.setItem(PLAN_KEY, JSON.stringify(SCHEDULE));
       delete routeCache[currentDay];
       buildPrintDocument();
+      pushStateToSupabase();
     }
 
     function openResetDialog() { document.getElementById('resetDialog').classList.add('open'); }
@@ -1408,9 +1670,10 @@
       Object.keys(routeCache).forEach(k => delete routeCache[k]);
       renderDay(currentDay);
       buildPrintDocument();
+      pushStateToSupabase();
       showToast('처음 만든 4일 일정으로 되돌렸어요.');
     }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeResetDialog(); closeAllMenus(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeResetDialog(); closeSyncDialog(); closeAllMenus(); } });
     document.addEventListener('click', () => closeAllMenus());
     function closeAllMenus() { document.querySelectorAll('.more-menu.open').forEach(m => m.classList.remove('open')); }
 
@@ -2023,14 +2286,9 @@
     }
 
     function saveBudget() {
-      const fx = document.getElementById('fxRate').value;
-      const rows = Array.from(document.querySelectorAll('#budgetBody tr.custom-budget-row')).map(tr => ({
-        name: tr.querySelector('.b-name').value,
-        memo: tr.querySelector('.b-memo').value,
-        val: parseFloat(tr.querySelector('.b-val').value) || 0,
-        cur: tr.querySelector('.b-cur').value
-      }));
-      localStorage.setItem(BUDGET_KEY, JSON.stringify({ fx, rows }));
+      const data = collectBudgetState();
+      localStorage.setItem(BUDGET_KEY, JSON.stringify(data));
+      pushStateToSupabase();
     }
 
     function loadBudget() {
@@ -2077,6 +2335,7 @@
           localStorage.setItem(CHECK_KEY, JSON.stringify(saved));
           box.closest('.check-row').classList.toggle('done', box.checked);
           updateProgress();
+          pushStateToSupabase();
         });
       });
       updateProgress();
@@ -2093,6 +2352,7 @@
     initMap();
     loadBudget();
     loadChecklist();
+    initSupabaseSync(false);
   </script>
 </body>
 </html>
